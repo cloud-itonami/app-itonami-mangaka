@@ -15,37 +15,47 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace QualityGapRecord {
+export namespace StyleRecipe {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'comfyGatewayEndpoint'
     | 'createdAt'
-    | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gapCategory'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'severityScore'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'qualityGapScore'
+    | 'recipeName'
+    | 'repositoryAnchorId'
+    | 'styleRegistryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly qualityGaps: MangaPage.ObjectSet;
+    readonly appliedToPages: $SingleLinkAccessor<MangaPage>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DetectedAt'
+     *   display name: 'ComfyGatewayEndpoint'
      */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
+    readonly comfyGatewayEndpoint: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +77,45 @@ export namespace QualityGapRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GapCategory'
-     */
-    readonly gapCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'IsActive'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeverityScore'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severityScore: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QualityGapScore'
+     */
+    readonly qualityGapScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecipeName'
+     */
+    readonly recipeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StyleRegistryId'
+     */
+    readonly styleRegistryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +131,35 @@ export namespace QualityGapRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<QualityGapRecord, QualityGapRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<StyleRecipe, StyleRecipe.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof QualityGapRecord.Props = keyof QualityGapRecord.Props,
-  > = $Osdk.Instance<QualityGapRecord, OPTIONS, K>;
+    K extends keyof StyleRecipe.Props = keyof StyleRecipe.Props,
+  > = $Osdk.Instance<StyleRecipe, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof QualityGapRecord.Props = keyof QualityGapRecord.Props,
+    K extends keyof StyleRecipe.Props = keyof StyleRecipe.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface QualityGapRecord extends $ObjectTypeDefinition {
+export interface StyleRecipe extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'QualityGapRecord';
+  apiName: 'StyleRecipe';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: QualityGapRecord.ObjectSet;
-    props: QualityGapRecord.Props;
-    linksType: QualityGapRecord.Links;
-    strictProps: QualityGapRecord.StrictProps;
+    objectSet: StyleRecipe.ObjectSet;
+    props: StyleRecipe.Props;
+    linksType: StyleRecipe.Links;
+    strictProps: StyleRecipe.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'QualityGapRecord';
-    description: 'A record identifying quality gaps detected during the manga generation pipeline.';
-    displayName: 'Quality Gap Record';
+    apiName: 'StyleRecipe';
+    description: 'A ComfyUI recipe or style definition from the recipe ledger, governing the visual style of generated manga pages.';
+    displayName: 'Style Recipe';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface QualityGapRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      qualityGaps: $ObjectMetadata.Link<MangaPage, true>;
+      appliedToPages: $ObjectMetadata.Link<MangaPage, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,21 @@ export interface QualityGapRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DetectedAt'
+       *   display name: 'ComfyGatewayEndpoint'
        */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      comfyGatewayEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +218,45 @@ export interface QualityGapRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GapCategory'
-       */
-      gapCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'IsActive'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeverityScore'
+       *   display name: 'OntologyVerificationState'
        */
-      severityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QualityGapScore'
+       */
+      qualityGapScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecipeName'
+       */
+      recipeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StyleRegistryId'
+       */
+      styleRegistryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,7 +270,7 @@ export interface QualityGapRecord extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.QualityGapRecord';
+    rid: 'ri.StyleRecipe';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -226,13 +278,13 @@ export interface QualityGapRecord extends $ObjectTypeDefinition {
   };
 }
 
-export const QualityGapRecord = {
+export const StyleRecipe = {
   type: 'object',
-  apiName: 'QualityGapRecord',
+  apiName: 'StyleRecipe',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.QualityGapRecord',
+    rid: 'ri.StyleRecipe',
   },
-} satisfies QualityGapRecord & { internalDoNotUseMetadata: { rid: string } } as QualityGapRecord;
+} satisfies StyleRecipe & { internalDoNotUseMetadata: { rid: string } } as StyleRecipe;

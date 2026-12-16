@@ -8,13 +8,13 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace publishMangaPage {
+export namespace publishMangaWork {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cid: {
-      displayName: 'Cid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,6 +41,12 @@ export namespace publishMangaPage {
       nullable: false;
       type: 'string';
     };
+    generationTimestamp: {
+      displayName: 'GenerationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,17 +59,41 @@ export namespace publishMangaPage {
       nullable: true;
       type: 'boolean';
     };
-    pageNumber: {
-      displayName: 'PageNumber';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicationStatus: {
+      displayName: 'PublicationStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reworkCount: {
+      displayName: 'ReworkCount';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
+    seriesName: {
+      displayName: 'SeriesName';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    title: {
+      displayName: 'Title';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +110,10 @@ export namespace publishMangaPage {
   };
 
   /**
-   * Publishes a manga page to the public reader by setting isPublished to true and recording the publishedAt timestamp.
+   * Transition a manga work from draft to published state, making its pages readable via the public reader at mangaka.itonami.cloud.
    */
   export interface Params {
-    readonly cid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,13 +123,23 @@ export namespace publishMangaPage {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly generationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pageNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly publicationStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reworkCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly seriesName: ActionParam.PrimitiveType<'string'>;
+
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +149,72 @@ export namespace publishMangaPage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publishes a manga page to the public reader by setting isPublished to true and recording the publishedAt timestamp.
+     * Transition a manga work from draft to published state, making its pages readable via the public reader at mangaka.itonami.cloud.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: publishMangaPage.Params,
+      args: publishMangaWork.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<publishMangaPage.Params>,
+      args: ReadonlyArray<publishMangaWork.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Publishes a manga page to the public reader by setting isPublished to true and recording the publishedAt timestamp.
+ * Transition a manga work from draft to published state, making its pages readable via the public reader at mangaka.itonami.cloud.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [generationTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"integer">} pageNumber
- * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} publicationStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [reworkCount]
+ * @param {ActionParam.PrimitiveType<"string">} seriesName
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface publishMangaPage extends ActionDefinition<publishMangaPage.Signatures> {
+export interface publishMangaWork extends ActionDefinition<publishMangaWork.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'publishMangaPage';
-    description: 'Publishes a manga page to the public reader by setting isPublished to true and recording the publishedAt timestamp.';
-    displayName: 'Publish Manga Page';
+    apiName: 'publishMangaWork';
+    description: 'Transition a manga work from draft to published state, making its pages readable via the public reader at mangaka.itonami.cloud.';
+    displayName: 'Publish Manga Work';
     modifiedEntities: {
-      MangaPage: {
+      MangaWork: {
         created: true;
         modified: false;
       };
     };
-    parameters: publishMangaPage.ParamsDefinition;
-    rid: 'ri.action.publish-manga-page';
+    parameters: publishMangaWork.ParamsDefinition;
+    rid: 'ri.action.publish-manga-work';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'publish-manga-page';
+    unsanitizedApiName: 'publish-manga-work';
 
-    signatures: publishMangaPage.Signatures;
+    signatures: publishMangaWork.Signatures;
   };
-  apiName: 'publishMangaPage';
+  apiName: 'publishMangaWork';
   type: 'action';
-  unsanitizedApiName: 'publish-manga-page';
+  unsanitizedApiName: 'publish-manga-work';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const publishMangaPage: publishMangaPage = {
-  apiName: 'publishMangaPage',
+export const publishMangaWork: publishMangaWork = {
+  apiName: 'publishMangaWork',
   type: 'action',
-  unsanitizedApiName: 'publish-manga-page',
+  unsanitizedApiName: 'publish-manga-work',
   osdkMetadata: $osdkMetadata,
 };

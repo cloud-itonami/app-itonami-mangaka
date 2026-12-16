@@ -8,9 +8,21 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace approveStoryboard {
+export namespace evaluatePerceptionAxis {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    axisName: {
+      displayName: 'AxisName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,23 +53,35 @@ export namespace approveStoryboard {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
+    isDelegated: {
+      displayName: 'IsDelegated';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    revisionCount: {
-      displayName: 'RevisionCount';
+    lastEvaluatedTimestamp: {
+      displayName: 'LastEvaluatedTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
     };
-    sourcePageCid: {
-      displayName: 'SourcePageCid';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    thresholdScore: {
+      displayName: 'ThresholdScore';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -74,9 +98,13 @@ export namespace approveStoryboard {
   };
 
   /**
-   * Approves a storyboard EDN for ingestion back into the mangaka generation pipeline.
+   * Trigger a delegated QA evaluation of a perception axis against manga page content.
    */
   export interface Params {
+    readonly axisName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,11 +115,15 @@ export namespace approveStoryboard {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly isDelegated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly revisionCount: ActionParam.PrimitiveType<'integer'>;
+    readonly lastEvaluatedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sourcePageCid: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly thresholdScore: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,66 +133,70 @@ export namespace approveStoryboard {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Approves a storyboard EDN for ingestion back into the mangaka generation pipeline.
+     * Trigger a delegated QA evaluation of a perception axis against manga page content.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: approveStoryboard.Params,
+      args: evaluatePerceptionAxis.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<approveStoryboard.Params>,
+      args: ReadonlyArray<evaluatePerceptionAxis.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Approves a storyboard EDN for ingestion back into the mangaka generation pipeline.
+ * Trigger a delegated QA evaluation of a perception axis against manga page content.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} axisName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isApproved
- * @param {ActionParam.PrimitiveType<"integer">} revisionCount
- * @param {ActionParam.PrimitiveType<"string">} sourcePageCid
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDelegated]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastEvaluatedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} thresholdScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface approveStoryboard extends ActionDefinition<approveStoryboard.Signatures> {
+export interface evaluatePerceptionAxis extends ActionDefinition<evaluatePerceptionAxis.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'approveStoryboard';
-    description: 'Approves a storyboard EDN for ingestion back into the mangaka generation pipeline.';
-    displayName: 'Approve Storyboard';
+    apiName: 'evaluatePerceptionAxis';
+    description: 'Trigger a delegated QA evaluation of a perception axis against manga page content.';
+    displayName: 'Evaluate Perception Axis';
     modifiedEntities: {
-      StoryboardEdn: {
+      PerceptionAxis: {
         created: true;
         modified: false;
       };
     };
-    parameters: approveStoryboard.ParamsDefinition;
-    rid: 'ri.action.approve-storyboard';
+    parameters: evaluatePerceptionAxis.ParamsDefinition;
+    rid: 'ri.action.evaluate-perception-axis';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'approve-storyboard';
+    unsanitizedApiName: 'evaluate-perception-axis';
 
-    signatures: approveStoryboard.Signatures;
+    signatures: evaluatePerceptionAxis.Signatures;
   };
-  apiName: 'approveStoryboard';
+  apiName: 'evaluatePerceptionAxis';
   type: 'action';
-  unsanitizedApiName: 'approve-storyboard';
+  unsanitizedApiName: 'evaluate-perception-axis';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const approveStoryboard: approveStoryboard = {
-  apiName: 'approveStoryboard',
+export const evaluatePerceptionAxis: evaluatePerceptionAxis = {
+  apiName: 'evaluatePerceptionAxis',
   type: 'action',
-  unsanitizedApiName: 'approve-storyboard',
+  unsanitizedApiName: 'evaluate-perception-axis',
   osdkMetadata: $osdkMetadata,
 };

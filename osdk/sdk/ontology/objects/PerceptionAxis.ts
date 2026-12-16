@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CharacterGraph } from './CharacterGraph.js';
+import type { MangaPage } from './MangaPage.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ExpressionProfile {
+export namespace PerceptionAxis {
   export type PropertyKeys =
-    | 'analyzedAt'
+    | 'axisName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'expressionLabel'
     | 'governanceStatus'
-    | 'intensityScore'
-    | 'isPerceptuallyValid'
+    | 'isDelegated'
+    | 'lastEvaluatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'thresholdScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly expressionProfiles: CharacterGraph.ObjectSet;
+    readonly evaluatesPages: $SingleLinkAccessor<MangaPage>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnalyzedAt'
+     *   display name: 'AxisName'
      */
-    readonly analyzedAt: $PropType['timestamp'] | undefined;
+    readonly axisName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +76,39 @@ export namespace ExpressionProfile {
     /**
      *   property status: active
      *
-     *   display name: 'ExpressionLabel'
-     */
-    readonly expressionLabel: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IntensityScore'
+     *   display name: 'IsDelegated'
      */
-    readonly intensityScore: $PropType['double'] | undefined;
+    readonly isDelegated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPerceptuallyValid'
+     *   display name: 'LastEvaluatedTimestamp'
      */
-    readonly isPerceptuallyValid: $PropType['boolean'] | undefined;
+    readonly lastEvaluatedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ThresholdScore'
+     */
+    readonly thresholdScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +124,35 @@ export namespace ExpressionProfile {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ExpressionProfile, ExpressionProfile.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<PerceptionAxis, PerceptionAxis.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ExpressionProfile.Props = keyof ExpressionProfile.Props,
-  > = $Osdk.Instance<ExpressionProfile, OPTIONS, K>;
+    K extends keyof PerceptionAxis.Props = keyof PerceptionAxis.Props,
+  > = $Osdk.Instance<PerceptionAxis, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ExpressionProfile.Props = keyof ExpressionProfile.Props,
+    K extends keyof PerceptionAxis.Props = keyof PerceptionAxis.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ExpressionProfile extends $ObjectTypeDefinition {
+export interface PerceptionAxis extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ExpressionProfile';
+  apiName: 'PerceptionAxis';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ExpressionProfile.ObjectSet;
-    props: ExpressionProfile.Props;
-    linksType: ExpressionProfile.Links;
-    strictProps: ExpressionProfile.StrictProps;
+    objectSet: PerceptionAxis.ObjectSet;
+    props: PerceptionAxis.Props;
+    linksType: PerceptionAxis.Links;
+    strictProps: PerceptionAxis.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'ExpressionProfile';
-    description: 'An analysis profile capturing facial expressions and emotional states for AI rendering.';
-    displayName: 'Expression Profile';
+    apiName: 'PerceptionAxis';
+    description: 'A QA/perception axis from the kami-mangaka-qa registry, used to evaluate manga page quality through delegated facade.';
+    displayName: 'Perception Axis';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +160,13 @@ export interface ExpressionProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      expressionProfiles: $ObjectMetadata.Link<CharacterGraph, true>;
+      evaluatesPages: $ObjectMetadata.Link<MangaPage, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,15 @@ export interface ExpressionProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnalyzedAt'
+       *   display name: 'AxisName'
        */
-      analyzedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      axisName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +211,39 @@ export interface ExpressionProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExpressionLabel'
-       */
-      expressionLabel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IntensityScore'
+       *   display name: 'IsDelegated'
        */
-      intensityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      isDelegated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPerceptuallyValid'
+       *   display name: 'LastEvaluatedTimestamp'
        */
-      isPerceptuallyValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastEvaluatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ThresholdScore'
+       */
+      thresholdScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,7 +257,7 @@ export interface ExpressionProfile extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ExpressionProfile';
+    rid: 'ri.PerceptionAxis';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -226,13 +265,13 @@ export interface ExpressionProfile extends $ObjectTypeDefinition {
   };
 }
 
-export const ExpressionProfile = {
+export const PerceptionAxis = {
   type: 'object',
-  apiName: 'ExpressionProfile',
+  apiName: 'PerceptionAxis',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ExpressionProfile',
+    rid: 'ri.PerceptionAxis',
   },
-} satisfies ExpressionProfile & { internalDoNotUseMetadata: { rid: string } } as ExpressionProfile;
+} satisfies PerceptionAxis & { internalDoNotUseMetadata: { rid: string } } as PerceptionAxis;

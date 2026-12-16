@@ -1,5 +1,5 @@
-export { approveStoryboard } from './actions/approveStoryboard.js';
-export { dispatchComfyJob } from './actions/dispatchComfyJob.js';
-export { publishMangaPage } from './actions/publishMangaPage.js';
-export { resolveQualityGap } from './actions/resolveQualityGap.js';
-export { reviseStoryboard } from './actions/reviseStoryboard.js';
+export { activateStyleRecipe } from './actions/activateStyleRecipe.js';
+export { approveStoryboardArtifact } from './actions/approveStoryboardArtifact.js';
+export { evaluatePerceptionAxis } from './actions/evaluatePerceptionAxis.js';
+export { publishMangaWork } from './actions/publishMangaWork.js';
+export { reworkMangaPage } from './actions/reworkMangaPage.js';

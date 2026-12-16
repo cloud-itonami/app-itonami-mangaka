@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,95 +34,173 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-mangaka under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objMangaPage = defineObject({
-  apiName: "MangaPage",
-  displayName: "Manga Page",
-  pluralDisplayName: "Manga Pages",
-  description: "A published manga page stored as a R2 blob with D1 work-row metadata.",
+export const objMangaWork = defineObject({
+  apiName: "MangaWork",
+  displayName: "Manga Work",
+  pluralDisplayName: "Manga Works",
+  description: "A published or in-progress manga work authored by the mangaka AI pipeline, tracked through its lifecycle from generation to human rework.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cid: str(),
-    pageNumber: int(),
-    publishedAt: ts(),
+    title: str(),
+    seriesName: str(),
+    publicationStatus: str(),
+    generationTimestamp: ts(),
+    reworkCount: int(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objStoryboardEdn = defineObject({
-  apiName: "StoryboardEdn",
-  displayName: "Storyboard EDN",
-  pluralDisplayName: "Storyboard EDNs",
-  description: "A storyboard written in EDN format that feeds back into the mangaka pipeline as input.",
+export const objMangaPage = defineObject({
+  apiName: "MangaPage",
+  displayName: "Manga Page",
+  pluralDisplayName: "Manga Pages",
+  description: "A single page within a manga work, stored as R2 blob with associated komawari layout geometry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourcePageCid: str(),
+    pageOrder: int(),
+    blobCid: str(),
+    komawariLayoutId: str(),
+    renderQualityScore: dbl(),
+    isReworked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStoryboardArtifact = defineObject({
+  apiName: "StoryboardArtifact",
+  displayName: "Storyboard Artifact",
+  pluralDisplayName: "Storyboard Artifacts",
+  description: "An EDN storyboard export that feeds back into the mangaka pipeline as input for the next generation cycle.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceWorkId: str(),
+    ednContent: str(),
+    pipelineInputTimestamp: ts(),
     revisionCount: int(),
     isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -129,98 +210,109 @@ export const objCharacterGraph = defineObject({
   apiName: "CharacterGraph",
   displayName: "Character Graph",
   pluralDisplayName: "Character Graphs",
-  description: "A graph representation of characters and their relationships used in AI generation.",
+  description: "A knowledge graph of characters within a manga work, analyzed for expression consistency and narrative coherence.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    nodeCount: int(),
-    edgeCount: int(),
-    lastAnalyzedAt: ts(),
+    workId: str(),
+    characterCount: int(),
+    expressionConsistencyScore: dbl(),
+    lastAnalyzedTimestamp: ts(),
+    hasDrift: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStyleRecipe = defineObject({
+  apiName: "StyleRecipe",
+  displayName: "Style Recipe",
+  pluralDisplayName: "Style Recipes",
+  description: "A ComfyUI recipe or style definition from the recipe ledger, governing the visual style of generated manga pages.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    recipeName: str(),
+    styleRegistryId: str(),
+    comfyGatewayEndpoint: str(),
+    qualityGapScore: dbl(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objExpressionProfile = defineObject({
-  apiName: "ExpressionProfile",
-  displayName: "Expression Profile",
-  pluralDisplayName: "Expression Profiles",
-  description: "An analysis profile capturing facial expressions and emotional states for AI rendering.",
+export const objPerceptionAxis = defineObject({
+  apiName: "PerceptionAxis",
+  displayName: "Perception Axis",
+  pluralDisplayName: "Perception Axises",
+  description: "A QA/perception axis from the kami-mangaka-qa registry, used to evaluate manga page quality through delegated facade.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    expressionLabel: str(),
-    intensityScore: dbl(),
-    analyzedAt: ts(),
-    isPerceptuallyValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    axisName: str(),
+    thresholdScore: dbl(),
+    lastEvaluatedTimestamp: ts(),
+    isDelegated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComfyGatewayJob = defineObject({
-  apiName: "ComfyGatewayJob",
-  displayName: "ComfyUI Gateway Job",
-  pluralDisplayName: "ComfyUI Gateway Jobs",
-  description: "A job dispatched to the ComfyUI gateway for AI image generation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    workflowId: str(),
-    gpuFleetNode: str(),
-    dispatchedAt: ts(),
-    isCompleted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objQualityGapRecord = defineObject({
-  apiName: "QualityGapRecord",
-  displayName: "Quality Gap Record",
-  pluralDisplayName: "Quality Gap Records",
-  description: "A record identifying quality gaps detected during the manga generation pipeline.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    gapCategory: str(),
-    severityScore: dbl(),
-    detectedAt: ts(),
-    isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkPageHasStoryboard = defineLink({
-  apiName: "pageHasStoryboard",
+export const linkContainsMangaPage = defineLink({
+  apiName: "containsMangaPage",
   one: {
+    object: objMangaWork,
+    metadata: {
+      apiName: "pages",
+      displayName: "pages",
+      pluralDisplayName: "pages",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objMangaPage,
+    metadata: {
+      apiName: "parentWork",
+      displayName: "parentWork",
+      pluralDisplayName: "parentWork",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDerivesStoryboard = defineLink({
+  apiName: "derivesStoryboard",
+  one: {
+    object: objMangaWork,
     metadata: {
       apiName: "storyboards",
       displayName: "storyboards",
@@ -229,120 +321,162 @@ export const linkPageHasStoryboard = defineLink({
     },
   },
   toMany: {
-    object: objStoryboardEdn,
+    object: objStoryboardArtifact,
     metadata: {
-      apiName: "sourcePage",
-      displayName: "sourcePage",
-      pluralDisplayName: "sourcePage",
+      apiName: "sourceWork",
+      displayName: "sourceWork",
+      pluralDisplayName: "sourceWork",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCharacterGraphInfluencesPage = defineLink({
-  apiName: "characterGraphInfluencesPage",
+export const linkAnalyzesCharacterGraph = defineLink({
+  apiName: "analyzesCharacterGraph",
   one: {
-    object: objCharacterGraph,
+    object: objMangaWork,
     metadata: {
-      apiName: "generatedPages",
-      displayName: "generatedPages",
-      pluralDisplayName: "generatedPages",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMangaPage,
-    metadata: {
-      apiName: "influencingGraph",
-      displayName: "influencingGraph",
-      pluralDisplayName: "influencingGraph",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkExpressionProfileBelongsToCharacter = defineLink({
-  apiName: "expressionProfileBelongsToCharacter",
-  one: {
-    object: objExpressionProfile,
-    metadata: {
-      apiName: "expressionProfiles",
-      displayName: "expressionProfiles",
-      pluralDisplayName: "expressionProfiles",
+      apiName: "characterGraphs",
+      displayName: "characterGraphs",
+      pluralDisplayName: "characterGraphs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCharacterGraph,
     metadata: {
-      apiName: "characterNode",
-      displayName: "characterNode",
-      pluralDisplayName: "characterNode",
+      apiName: "analyzedWork",
+      displayName: "analyzedWork",
+      pluralDisplayName: "analyzedWork",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkComfyJobProducesPage = defineLink({
-  apiName: "comfyJobProducesPage",
+export const linkAppliesStyleRecipe = defineLink({
+  apiName: "appliesStyleRecipe",
   one: {
-    object: objComfyGatewayJob,
+    object: objMangaPage,
     metadata: {
-      apiName: "producedPages",
-      displayName: "producedPages",
-      pluralDisplayName: "producedPages",
+      apiName: "appliedRecipes",
+      displayName: "appliedRecipes",
+      pluralDisplayName: "appliedRecipes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMangaPage,
+    object: objStyleRecipe,
     metadata: {
-      apiName: "originatingJob",
-      displayName: "originatingJob",
-      pluralDisplayName: "originatingJob",
+      apiName: "appliedToPages",
+      displayName: "appliedToPages",
+      pluralDisplayName: "appliedToPages",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkQualityGapDetectedOnPage = defineLink({
-  apiName: "qualityGapDetectedOnPage",
+export const linkEvaluatesPerceptionAxis = defineLink({
+  apiName: "evaluatesPerceptionAxis",
   one: {
-    object: objQualityGapRecord,
+    object: objMangaPage,
     metadata: {
-      apiName: "qualityGaps",
-      displayName: "qualityGaps",
-      pluralDisplayName: "qualityGaps",
+      apiName: "evaluatedAxes",
+      displayName: "evaluatedAxes",
+      pluralDisplayName: "evaluatedAxes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMangaPage,
+    object: objPerceptionAxis,
     metadata: {
-      apiName: "affectedPage",
-      displayName: "affectedPage",
-      pluralDisplayName: "affectedPage",
+      apiName: "evaluatesPages",
+      displayName: "evaluatesPages",
+      pluralDisplayName: "evaluatesPages",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionPublishMangaPage = defineCreateObjectAction({
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "mangakaAiPublishingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "mangakaAiPublishingGovernedRecords",
+      displayName: "mangakaAiPublishingGovernedRecords",
+      pluralDisplayName: "mangakaAiPublishingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaWork,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "mangakaAiPublishingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "mangakaAiPublishingDomainItems",
+      displayName: "mangakaAiPublishingDomainItems",
+      pluralDisplayName: "mangakaAiPublishingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaWork,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionPublishMangaWork = defineCreateObjectAction({
+  objectType: objMangaWork,
+  apiName: "publish-manga-work",
+  displayName: "Publish Manga Work",
+  description: "Transition a manga work from draft to published state, making its pages readable via the public reader at mangaka.itonami.cloud.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    title: reqStr(),
+    seriesName: reqStr(),
+    publicationStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionReworkMangaPage = defineCreateObjectAction({
   objectType: objMangaPage,
-  apiName: "publish-manga-page",
-  displayName: "Publish Manga Page",
-  description: "Publishes a manga page to the public reader by setting isPublished to true and recording the publishedAt timestamp.",
+  apiName: "rework-manga-page",
+  displayName: "Rework Manga Page",
+  description: "Mark a published manga page as reworked by a human artist, incrementing the rework count on the parent work.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cid: reqStr(),
-    pageNumber: reqInt(),
-    publishedAt: reqTs(),
+    pageOrder: reqInt(),
+    blobCid: reqStr(),
+    komawariLayoutId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -351,17 +485,17 @@ export const actionPublishMangaPage = defineCreateObjectAction({
   },
 });
 
-export const actionReviseStoryboard = defineCreateObjectAction({
-  objectType: objStoryboardEdn,
-  apiName: "revise-storyboard",
-  displayName: "Revise Storyboard",
-  description: "Increments the revisionCount on a storyboard EDN record after human reworking of an AI-generated page.",
+export const actionApproveStoryboardArtifact = defineCreateObjectAction({
+  objectType: objStoryboardArtifact,
+  apiName: "approve-storyboard-artifact",
+  displayName: "Approve Storyboard Artifact",
+  description: "Approve a storyboard EDN artifact for ingestion back into the mangaka generation pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourcePageCid: reqStr(),
-    revisionCount: reqInt(),
-    isApproved: reqBool(),
+    sourceWorkId: reqStr(),
+    ednContent: reqStr(),
+    pipelineInputTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -370,17 +504,17 @@ export const actionReviseStoryboard = defineCreateObjectAction({
   },
 });
 
-export const actionDispatchComfyJob = defineCreateObjectAction({
-  objectType: objComfyGatewayJob,
-  apiName: "dispatch-comfy-job",
-  displayName: "Dispatch ComfyUI Job",
-  description: "Dispatches a new ComfyUI gateway job to the GPU fleet for AI manga image generation.",
+export const actionActivateStyleRecipe = defineCreateObjectAction({
+  objectType: objStyleRecipe,
+  apiName: "activate-style-recipe",
+  displayName: "Activate Style Recipe",
+  description: "Activate a style recipe from the recipe ledger for use in the ComfyUI gateway pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workflowId: reqStr(),
-    gpuFleetNode: reqStr(),
-    dispatchedAt: reqTs(),
+    recipeName: reqStr(),
+    styleRegistryId: reqStr(),
+    comfyGatewayEndpoint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -389,36 +523,17 @@ export const actionDispatchComfyJob = defineCreateObjectAction({
   },
 });
 
-export const actionResolveQualityGap = defineCreateObjectAction({
-  objectType: objQualityGapRecord,
-  apiName: "resolve-quality-gap",
-  displayName: "Resolve Quality Gap",
-  description: "Marks a detected quality gap as resolved after corrective action has been taken.",
+export const actionEvaluatePerceptionAxis = defineCreateObjectAction({
+  objectType: objPerceptionAxis,
+  apiName: "evaluate-perception-axis",
+  displayName: "Evaluate Perception Axis",
+  description: "Trigger a delegated QA evaluation of a perception axis against manga page content.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    gapCategory: reqStr(),
-    severityScore: reqDbl(),
-    detectedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveStoryboard = defineCreateObjectAction({
-  objectType: objStoryboardEdn,
-  apiName: "approve-storyboard",
-  displayName: "Approve Storyboard",
-  description: "Approves a storyboard EDN for ingestion back into the mangaka generation pipeline.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourcePageCid: reqStr(),
-    revisionCount: reqInt(),
-    isApproved: reqBool(),
+    axisName: reqStr(),
+    thresholdScore: reqDbl(),
+    lastEvaluatedTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

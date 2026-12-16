@@ -1,9 +1,9 @@
 export {
-  approveStoryboard,
-  dispatchComfyJob,
-  publishMangaPage,
-  resolveQualityGap,
-  reviseStoryboard,
+  activateStyleRecipe,
+  approveStoryboardArtifact,
+  evaluatePerceptionAxis,
+  publishMangaWork,
+  reworkMangaPage,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -12,11 +12,13 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   CharacterGraph,
-  ComfyGatewayJob,
-  ExpressionProfile,
+  RepositoryAnchor,
   MangaPage,
-  QualityGapRecord,
-  StoryboardEdn,
+  MangaWork,
+  SekaiShushuDomain,
+  PerceptionAxis,
+  StoryboardArtifact,
+  StyleRecipe,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

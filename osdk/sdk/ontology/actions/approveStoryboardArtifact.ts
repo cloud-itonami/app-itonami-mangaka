@@ -8,20 +8,26 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace resolveQualityGap {
+export namespace approveStoryboardArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    detectedAt: {
-      displayName: 'DetectedAt';
+    ednContent: {
+      displayName: 'EdnContent';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,29 +47,47 @@ export namespace resolveQualityGap {
       nullable: false;
       type: 'string';
     };
-    gapCategory: {
-      displayName: 'GapCategory';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    severityScore: {
-      displayName: 'SeverityScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pipelineInputTimestamp: {
+      displayName: 'PipelineInputTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionCount: {
+      displayName: 'RevisionCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    sourceWorkId: {
+      displayName: 'SourceWorkId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +104,14 @@ export namespace resolveQualityGap {
   };
 
   /**
-   * Marks a detected quality gap as resolved after corrective action has been taken.
+   * Approve a storyboard EDN artifact for ingestion back into the mangaka generation pipeline.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ednContent: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +119,19 @@ export namespace resolveQualityGap {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gapCategory: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly severityScore: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pipelineInputTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revisionCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly sourceWorkId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +141,71 @@ export namespace resolveQualityGap {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a detected quality gap as resolved after corrective action has been taken.
+     * Approve a storyboard EDN artifact for ingestion back into the mangaka generation pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: resolveQualityGap.Params,
+      args: approveStoryboardArtifact.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<resolveQualityGap.Params>,
+      args: ReadonlyArray<approveStoryboardArtifact.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Marks a detected quality gap as resolved after corrective action has been taken.
+ * Approve a storyboard EDN artifact for ingestion back into the mangaka generation pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
+ * @param {ActionParam.PrimitiveType<"string">} ednContent
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gapCategory
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
- * @param {ActionParam.PrimitiveType<"double">} severityScore
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} pipelineInputTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [revisionCount]
+ * @param {ActionParam.PrimitiveType<"string">} sourceWorkId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface resolveQualityGap extends ActionDefinition<resolveQualityGap.Signatures> {
+export interface approveStoryboardArtifact extends ActionDefinition<approveStoryboardArtifact.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'resolveQualityGap';
-    description: 'Marks a detected quality gap as resolved after corrective action has been taken.';
-    displayName: 'Resolve Quality Gap';
+    apiName: 'approveStoryboardArtifact';
+    description: 'Approve a storyboard EDN artifact for ingestion back into the mangaka generation pipeline.';
+    displayName: 'Approve Storyboard Artifact';
     modifiedEntities: {
-      QualityGapRecord: {
+      StoryboardArtifact: {
         created: true;
         modified: false;
       };
     };
-    parameters: resolveQualityGap.ParamsDefinition;
-    rid: 'ri.action.resolve-quality-gap';
+    parameters: approveStoryboardArtifact.ParamsDefinition;
+    rid: 'ri.action.approve-storyboard-artifact';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'resolve-quality-gap';
+    unsanitizedApiName: 'approve-storyboard-artifact';
 
-    signatures: resolveQualityGap.Signatures;
+    signatures: approveStoryboardArtifact.Signatures;
   };
-  apiName: 'resolveQualityGap';
+  apiName: 'approveStoryboardArtifact';
   type: 'action';
-  unsanitizedApiName: 'resolve-quality-gap';
+  unsanitizedApiName: 'approve-storyboard-artifact';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const resolveQualityGap: resolveQualityGap = {
-  apiName: 'resolveQualityGap',
+export const approveStoryboardArtifact: approveStoryboardArtifact = {
+  apiName: 'approveStoryboardArtifact',
   type: 'action',
-  unsanitizedApiName: 'resolve-quality-gap',
+  unsanitizedApiName: 'approve-storyboard-artifact',
   osdkMetadata: $osdkMetadata,
 };

@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MangaPage } from './MangaPage.js';
-import type { ExpressionProfile } from './ExpressionProfile.js';
+import type { MangaWork } from './MangaWork.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,45 @@ import type {
 
 export namespace CharacterGraph {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'characterCount'
     | 'createdAt'
-    | 'edgeCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expressionConsistencyScore'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastAnalyzedAt'
-    | 'nodeCount'
+    | 'hasDrift'
+    | 'lastAnalyzedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workId';
 
   export interface Links {
-    readonly characterNode: $SingleLinkAccessor<ExpressionProfile>;
-    readonly generatedPages: MangaPage.ObjectSet;
+    readonly analyzedWork: $SingleLinkAccessor<MangaWork>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EdgeCount'
+     *   display name: 'CharacterCount'
      */
-    readonly edgeCount: $PropType['integer'] | undefined;
+    readonly characterCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -69,27 +77,39 @@ export namespace CharacterGraph {
     /**
      *   property status: active
      *
+     *   display name: 'ExpressionConsistencyScore'
+     */
+    readonly expressionConsistencyScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'HasDrift'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly hasDrift: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastAnalyzedAt'
+     *   display name: 'LastAnalyzedTimestamp'
      */
-    readonly lastAnalyzedAt: $PropType['timestamp'] | undefined;
+    readonly lastAnalyzedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +122,12 @@ export namespace CharacterGraph {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkId'
+     */
+    readonly workId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +158,7 @@ export interface CharacterGraph extends $ObjectTypeDefinition {
     strictProps: CharacterGraph.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CharacterGraph';
-    description: 'A graph representation of characters and their relationships used in AI generation.';
+    description: 'A knowledge graph of characters within a manga work, analyzed for expression consistency and narrative coherence.';
     displayName: 'Character Graph';
     icon: {
       type: 'blueprint';
@@ -141,14 +167,13 @@ export interface CharacterGraph extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      characterNode: $ObjectMetadata.Link<ExpressionProfile, false>;
-      generatedPages: $ObjectMetadata.Link<MangaPage, true>;
+      analyzedWork: $ObjectMetadata.Link<MangaWork, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +182,21 @@ export interface CharacterGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EdgeCount'
+       *   display name: 'CharacterCount'
        */
-      edgeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      characterCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,27 +218,39 @@ export interface CharacterGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpressionConsistencyScore'
+       */
+      expressionConsistencyScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'HasDrift'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasDrift: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastAnalyzedAt'
+       *   display name: 'LastAnalyzedTimestamp'
        */
-      lastAnalyzedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastAnalyzedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeCount'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,6 +263,12 @@ export interface CharacterGraph extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkId'
+       */
+      workId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CharacterGraph';
     status: 'ACTIVE';
