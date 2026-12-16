@@ -1,6 +1,8 @@
 export { CharacterGraph } from './objects/CharacterGraph.js';
-export { ComfyGatewayJob } from './objects/ComfyGatewayJob.js';
-export { ExpressionProfile } from './objects/ExpressionProfile.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
 export { MangaPage } from './objects/MangaPage.js';
-export { QualityGapRecord } from './objects/QualityGapRecord.js';
-export { StoryboardEdn } from './objects/StoryboardEdn.js';
+export { MangaWork } from './objects/MangaWork.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { PerceptionAxis } from './objects/PerceptionAxis.js';
+export { StoryboardArtifact } from './objects/StoryboardArtifact.js';
+export { StyleRecipe } from './objects/StyleRecipe.js';

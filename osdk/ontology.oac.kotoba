@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.mangakaaimangapipeline.ontology
+(ontology cloud.itonami.mangakaaipublishing.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-mangaka")
-  (:iri-base "https://itonami.cloud/ns/mangaka-ai-manga-pipeline#")
+  (:iri-base "https://itonami.cloud/ns/mangaka-ai-publishing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :mangaka-ai-manga-pipeline/MangaPage
+  (class :mangaka-ai-publishing/MangaWork
     (:extends [:kotoba/Resource])
-    (:implements [:mangaka-ai-manga-pipeline/DomainGovernedArtifact])
-    (:primary-key :mangaka-ai-manga-pipeline/entityId)
-    (:required [:mangaka-ai-manga-pipeline/entityId :mangaka-ai-manga-pipeline/cid :mangaka-ai-manga-pipeline/pageNumber :mangaka-ai-manga-pipeline/publishedAt :mangaka-ai-manga-pipeline/isPublished])
-    (:invariant "A MangaPage must have isPublished=false before publishedAt is set; once published, isPublished cannot revert to false.")
-    (:meaning "governs the state transitions of a manga page from draft to published"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mangaka-ai-publishing/entityId)
+    (:required [:mangaka-ai-publishing/entityId :mangaka-ai-publishing/title :mangaka-ai-publishing/seriesName :mangaka-ai-publishing/publicationStatus :mangaka-ai-publishing/generationTimestamp :mangaka-ai-publishing/reworkCount :mangaka-ai-publishing/isPublished])
+    (:invariant "A MangaWork must transition through draft → published → archived in strict order; no backward transitions are permitted without explicit rew")
+    (:meaning "governed-state-machine"))
 
-  (class :mangaka-ai-manga-pipeline/StoryboardEdn
+  (class :mangaka-ai-publishing/MangaPage
     (:extends [:kotoba/Resource])
-    (:implements [:mangaka-ai-manga-pipeline/DomainGovernedArtifact])
-    (:primary-key :mangaka-ai-manga-pipeline/entityId)
-    (:required [:mangaka-ai-manga-pipeline/entityId :mangaka-ai-manga-pipeline/sourcePageCid :mangaka-ai-manga-pipeline/revisionCount :mangaka-ai-manga-pipeline/isApproved])
-    (:invariant "Every StoryboardEdn must reference exactly one MangaPage via sourcePageCid; orphaned storyboards are invalid.")
-    (:meaning "ensures storyboard EDN records maintain traceability back to their source manga page"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mangaka-ai-publishing/entityId)
+    (:required [:mangaka-ai-publishing/entityId :mangaka-ai-publishing/pageOrder :mangaka-ai-publishing/blobCid :mangaka-ai-publishing/komawariLayoutId :mangaka-ai-publishing/renderQualityScore :mangaka-ai-publishing/isReworked])
+    (:invariant "A StoryboardArtifact may only be approved for pipeline ingestion when its sourceWork has at least one published page and its revisionCount i")
+    (:meaning "pipeline-closure"))
 
-  (class :mangaka-ai-manga-pipeline/CharacterGraph
+  (class :mangaka-ai-publishing/StoryboardArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:mangaka-ai-manga-pipeline/DomainGovernedArtifact])
-    (:primary-key :mangaka-ai-manga-pipeline/entityId)
-    (:required [:mangaka-ai-manga-pipeline/entityId :mangaka-ai-manga-pipeline/nodeCount :mangaka-ai-manga-pipeline/edgeCount :mangaka-ai-manga-pipeline/lastAnalyzedAt :mangaka-ai-manga-pipeline/isActive])
-    (:invariant "ExpressionProfile records must reference an active CharacterGraph; inactive graphs cannot accept new expression profiles.")
-    (:meaning "maintains referential integrity across character nodes and expression profiles"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mangaka-ai-publishing/entityId)
+    (:required [:mangaka-ai-publishing/entityId :mangaka-ai-publishing/sourceWorkId :mangaka-ai-publishing/ednContent :mangaka-ai-publishing/pipelineInputTimestamp :mangaka-ai-publishing/revisionCount :mangaka-ai-publishing/isApproved])
+    (:invariant "If a CharacterGraph reports hasDrift=true, no new MangaPage may be generated for the associated MangaWork until drift is resolved.")
+    (:meaning "consistency-enforcement"))
 
-  (class :mangaka-ai-manga-pipeline/ExpressionProfile
+  (class :mangaka-ai-publishing/CharacterGraph
     (:extends [:kotoba/Resource])
-    (:implements [:mangaka-ai-manga-pipeline/DomainGovernedArtifact])
-    (:primary-key :mangaka-ai-manga-pipeline/entityId)
-    (:required [:mangaka-ai-manga-pipeline/entityId :mangaka-ai-manga-pipeline/expressionLabel :mangaka-ai-manga-pipeline/intensityScore :mangaka-ai-manga-pipeline/analyzedAt :mangaka-ai-manga-pipeline/isPerceptuallyValid])
-    (:invariant "A ComfyGatewayJob must be dispatched before isCompleted can be set to true; completed jobs cannot be re-dispatched.")
-    (:meaning "prevents duplicate or orphaned ComfyUI gateway job dispatches"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mangaka-ai-publishing/entityId)
+    (:required [:mangaka-ai-publishing/entityId :mangaka-ai-publishing/workId :mangaka-ai-publishing/characterCount :mangaka-ai-publishing/expressionConsistencyScore :mangaka-ai-publishing/lastAnalyzedTimestamp :mangaka-ai-publishing/hasDrift])
+    (:invariant "A StyleRecipe may only be activated when its qualityGapScore is below the threshold defined in the style-registry.edn from mangaka-data.")
+    (:meaning "quality-gate"))
 
-  (class :mangaka-ai-manga-pipeline/ComfyGatewayJob
+  (class :mangaka-ai-publishing/StyleRecipe
     (:extends [:kotoba/Resource])
-    (:implements [:mangaka-ai-manga-pipeline/DomainGovernedArtifact])
-    (:primary-key :mangaka-ai-manga-pipeline/entityId)
-    (:required [:mangaka-ai-manga-pipeline/entityId :mangaka-ai-manga-pipeline/workflowId :mangaka-ai-manga-pipeline/gpuFleetNode :mangaka-ai-manga-pipeline/dispatchedAt :mangaka-ai-manga-pipeline/isCompleted])
-    (:invariant "A QualityGapRecord must have severityScore > 0.0 when detected; resolved records must have isResolved=true and a resolution timestamp.")
-    (:meaning "tracks the lifecycle of quality gap detection and resolution"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mangaka-ai-publishing/entityId)
+    (:required [:mangaka-ai-publishing/entityId :mangaka-ai-publishing/recipeName :mangaka-ai-publishing/styleRegistryId :mangaka-ai-publishing/comfyGatewayEndpoint :mangaka-ai-publishing/qualityGapScore :mangaka-ai-publishing/isActive])
+    (:invariant "A PerceptionAxis marked isDelegated=true must not be evaluated locally; evaluation is always routed to kami-mangaka-qa.")
+    (:meaning "facade-boundary"))
 
-  (class :mangaka-ai-manga-pipeline/QualityGapRecord
+  (class :mangaka-ai-publishing/PerceptionAxis
     (:extends [:kotoba/Resource])
-    (:implements [:mangaka-ai-manga-pipeline/DomainGovernedArtifact])
-    (:primary-key :mangaka-ai-manga-pipeline/entityId)
-    (:required [:mangaka-ai-manga-pipeline/entityId :mangaka-ai-manga-pipeline/gapCategory :mangaka-ai-manga-pipeline/severityScore :mangaka-ai-manga-pipeline/detectedAt :mangaka-ai-manga-pipeline/isResolved])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mangaka-ai-publishing/entityId)
+    (:required [:mangaka-ai-publishing/entityId :mangaka-ai-publishing/axisName :mangaka-ai-publishing/thresholdScore :mangaka-ai-publishing/lastEvaluatedTimestamp :mangaka-ai-publishing/isDelegated])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record identifying quality gaps detected during the manga generation pipeline."))
+    (:meaning "A QA/perception axis from the kami-mangaka-qa registry, used to evaluate manga page quality through delegated facade."))
 
-  (relation :mangaka-ai-manga-pipeline/pageHasStoryboard
-    (:from :mangaka-ai-manga-pipeline/MangaPage)
-    (:to :mangaka-ai-manga-pipeline/StoryboardEdn)
-    (:foreign-key :mangaka-ai-manga-pipeline/entityId))
+  (relation :mangaka-ai-publishing/containsMangaPage
+    (:from :mangaka-ai-publishing/MangaWork)
+    (:to :mangaka-ai-publishing/MangaPage)
+    (:foreign-key :mangaka-ai-publishing/entityId))
 
-  (relation :mangaka-ai-manga-pipeline/characterGraphInfluencesPage
-    (:from :mangaka-ai-manga-pipeline/CharacterGraph)
-    (:to :mangaka-ai-manga-pipeline/MangaPage)
-    (:foreign-key :mangaka-ai-manga-pipeline/entityId))
+  (relation :mangaka-ai-publishing/derivesStoryboard
+    (:from :mangaka-ai-publishing/MangaWork)
+    (:to :mangaka-ai-publishing/StoryboardArtifact)
+    (:foreign-key :mangaka-ai-publishing/entityId))
 
-  (relation :mangaka-ai-manga-pipeline/expressionProfileBelongsToCharacter
-    (:from :mangaka-ai-manga-pipeline/ExpressionProfile)
-    (:to :mangaka-ai-manga-pipeline/CharacterGraph)
-    (:foreign-key :mangaka-ai-manga-pipeline/entityId))
+  (relation :mangaka-ai-publishing/analyzesCharacterGraph
+    (:from :mangaka-ai-publishing/MangaWork)
+    (:to :mangaka-ai-publishing/CharacterGraph)
+    (:foreign-key :mangaka-ai-publishing/entityId))
 
-  (relation :mangaka-ai-manga-pipeline/comfyJobProducesPage
-    (:from :mangaka-ai-manga-pipeline/ComfyGatewayJob)
-    (:to :mangaka-ai-manga-pipeline/MangaPage)
-    (:foreign-key :mangaka-ai-manga-pipeline/entityId))
+  (relation :mangaka-ai-publishing/appliesStyleRecipe
+    (:from :mangaka-ai-publishing/MangaPage)
+    (:to :mangaka-ai-publishing/StyleRecipe)
+    (:foreign-key :mangaka-ai-publishing/entityId))
 
-  (relation :mangaka-ai-manga-pipeline/qualityGapDetectedOnPage
-    (:from :mangaka-ai-manga-pipeline/QualityGapRecord)
-    (:to :mangaka-ai-manga-pipeline/MangaPage)
-    (:foreign-key :mangaka-ai-manga-pipeline/entityId))
+  (relation :mangaka-ai-publishing/evaluatesPerceptionAxis
+    (:from :mangaka-ai-publishing/MangaPage)
+    (:to :mangaka-ai-publishing/PerceptionAxis)
+    (:foreign-key :mangaka-ai-publishing/entityId))
 
-  (action :mangaka-ai-manga-pipeline/publish-manga-page
-    (:target :mangaka-ai-manga-pipeline/MangaPage)
+  (cross-relation :mangaka-ai-publishing/mangakaAiPublishingToRepositoryAnchor
+    (:from :mangaka-ai-publishing/MangaWork)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :mangaka-ai-publishing/repositoryAnchorId))
+
+  (cross-relation :mangaka-ai-publishing/mangakaAiPublishingToCanonicalParent
+    (:from :mangaka-ai-publishing/MangaWork)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :mangaka-ai-publishing/canonicalTargetId))
+
+  (action :mangaka-ai-publishing/publish-manga-work
+    (:target :mangaka-ai-publishing/MangaWork)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publishes a manga page to the public reader by setting isPublished to true and recording the publishedAt timestamp."))
+    (:meaning "Transition a manga work from draft to published state, making its pages readable via the public reader at mangaka.itonami.cloud."))
 
-  (action :mangaka-ai-manga-pipeline/revise-storyboard
-    (:target :mangaka-ai-manga-pipeline/StoryboardEdn)
+  (action :mangaka-ai-publishing/rework-manga-page
+    (:target :mangaka-ai-publishing/MangaPage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Increments the revisionCount on a storyboard EDN record after human reworking of an AI-generated page."))
+    (:meaning "Mark a published manga page as reworked by a human artist, incrementing the rework count on the parent work."))
 
-  (action :mangaka-ai-manga-pipeline/dispatch-comfy-job
-    (:target :mangaka-ai-manga-pipeline/ComfyGatewayJob)
+  (action :mangaka-ai-publishing/approve-storyboard-artifact
+    (:target :mangaka-ai-publishing/StoryboardArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Dispatches a new ComfyUI gateway job to the GPU fleet for AI manga image generation."))
+    (:meaning "Approve a storyboard EDN artifact for ingestion back into the mangaka generation pipeline."))
 
-  (action :mangaka-ai-manga-pipeline/resolve-quality-gap
-    (:target :mangaka-ai-manga-pipeline/QualityGapRecord)
+  (action :mangaka-ai-publishing/activate-style-recipe
+    (:target :mangaka-ai-publishing/StyleRecipe)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a detected quality gap as resolved after corrective action has been taken."))
+    (:meaning "Activate a style recipe from the recipe ledger for use in the ComfyUI gateway pipeline."))
 
-  (action :mangaka-ai-manga-pipeline/approve-storyboard
-    (:target :mangaka-ai-manga-pipeline/StoryboardEdn)
+  (action :mangaka-ai-publishing/evaluate-perception-axis
+    (:target :mangaka-ai-publishing/PerceptionAxis)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Approves a storyboard EDN for ingestion back into the mangaka generation pipeline."))
+    (:meaning "Trigger a delegated QA evaluation of a perception axis against manga page content."))
 
 )

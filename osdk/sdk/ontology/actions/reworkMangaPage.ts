@@ -8,17 +8,23 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace dispatchComfyJob {
+export namespace reworkMangaPage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    createdAt: {
-      displayName: 'CreatedAt';
+    blobCid: {
+      displayName: 'BlobCid';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
-    dispatchedAt: {
-      displayName: 'DispatchedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    createdAt: {
+      displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -47,17 +53,41 @@ export namespace dispatchComfyJob {
       nullable: false;
       type: 'string';
     };
-    gpuFleetNode: {
-      displayName: 'GpuFleetNode';
+    isReworked: {
+      displayName: 'IsReworked';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    komawariLayoutId: {
+      displayName: 'KomawariLayoutId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isCompleted: {
-      displayName: 'IsCompleted';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    pageOrder: {
+      displayName: 'PageOrder';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    renderQualityScore: {
+      displayName: 'RenderQualityScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,21 +101,17 @@ export namespace dispatchComfyJob {
       nullable: false;
       type: 'string';
     };
-    workflowId: {
-      displayName: 'WorkflowId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Dispatches a new ComfyUI gateway job to the GPU fleet for AI manga image generation.
+   * Mark a published manga page as reworked by a human artist, incrementing the rework count on the parent work.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly blobCid: ActionParam.PrimitiveType<'string'>;
 
-    readonly dispatchedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,81 +121,91 @@ export namespace dispatchComfyJob {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly gpuFleetNode: ActionParam.PrimitiveType<'string'>;
+    readonly isReworked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly komawariLayoutId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pageOrder: ActionParam.PrimitiveType<'integer'>;
+
+    readonly renderQualityScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workflowId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Dispatches a new ComfyUI gateway job to the GPU fleet for AI manga image generation.
+     * Mark a published manga page as reworked by a human artist, incrementing the rework count on the parent work.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: dispatchComfyJob.Params,
+      args: reworkMangaPage.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<dispatchComfyJob.Params>,
+      args: ReadonlyArray<reworkMangaPage.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Dispatches a new ComfyUI gateway job to the GPU fleet for AI manga image generation.
+ * Mark a published manga page as reworked by a human artist, incrementing the rework count on the parent work.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} blobCid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} dispatchedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} gpuFleetNode
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompleted]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReworked]
+ * @param {ActionParam.PrimitiveType<"string">} komawariLayoutId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} pageOrder
+ * @param {ActionParam.PrimitiveType<"double">} [renderQualityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workflowId
  */
-export interface dispatchComfyJob extends ActionDefinition<dispatchComfyJob.Signatures> {
+export interface reworkMangaPage extends ActionDefinition<reworkMangaPage.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'dispatchComfyJob';
-    description: 'Dispatches a new ComfyUI gateway job to the GPU fleet for AI manga image generation.';
-    displayName: 'Dispatch ComfyUI Job';
+    apiName: 'reworkMangaPage';
+    description: 'Mark a published manga page as reworked by a human artist, incrementing the rework count on the parent work.';
+    displayName: 'Rework Manga Page';
     modifiedEntities: {
-      ComfyGatewayJob: {
+      MangaPage: {
         created: true;
         modified: false;
       };
     };
-    parameters: dispatchComfyJob.ParamsDefinition;
-    rid: 'ri.action.dispatch-comfy-job';
+    parameters: reworkMangaPage.ParamsDefinition;
+    rid: 'ri.action.rework-manga-page';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'dispatch-comfy-job';
+    unsanitizedApiName: 'rework-manga-page';
 
-    signatures: dispatchComfyJob.Signatures;
+    signatures: reworkMangaPage.Signatures;
   };
-  apiName: 'dispatchComfyJob';
+  apiName: 'reworkMangaPage';
   type: 'action';
-  unsanitizedApiName: 'dispatch-comfy-job';
+  unsanitizedApiName: 'rework-manga-page';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const dispatchComfyJob: dispatchComfyJob = {
-  apiName: 'dispatchComfyJob',
+export const reworkMangaPage: reworkMangaPage = {
+  apiName: 'reworkMangaPage',
   type: 'action',
-  unsanitizedApiName: 'dispatch-comfy-job',
+  unsanitizedApiName: 'rework-manga-page',
   osdkMetadata: $osdkMetadata,
 };

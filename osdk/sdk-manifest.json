@@ -1,42 +1,42 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mangaka-v1",
   "ontologyApiName": "cloudItonamiAppItonamiMangaka",
-  "ontologySha256": "9c25fadebb4a66b2baf6573a45f755bc418aca348723b1d73413e962e4d30b6f",
-  "ontologyMetadataSha256": "0979038ba7bdc1afe9bc8d0041c9c140435beb5aecf8d393e6af5a239ff59d63",
-  "sdkTreeSha256": "7fa398eb5f13cd7b116274a47062604e8b91b2509011b76c5dd57ecf631659cd",
-  "fileCount": 19,
+  "ontologySha256": "5e7455eab9d60a7d2f9a29c279260190658a3321cadf59f1fd8fba0985c3471a",
+  "ontologyMetadataSha256": "a019dd9c99acb38bca3484724ee76e32cfaa0f801804c930407ba59c2b59a69d",
+  "sdkTreeSha256": "797ffe9ca418bcbf05ed198e674d74f9089595cbcdac646462e742d2ffd812d3",
+  "fileCount": 21,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
-      "sha256": "1eb158ff56064fea38cbe3022cfa6bf4b5f7960f7cad30a5a64d0095af4a26a1"
+      "sha256": "1f8f06b97477609175ff39924047c1fb8f191d531240a4dbd5da163c4e37721d"
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "1bb9b56107bf1c8930a226c300167d99c77ffe80f2df73c3226b5bcf59cda964"
+      "sha256": "fe5e66c2a8404adffa86d62d4934d3c0349889687aa0bcb9699a2a3401a08264"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "d4fab86bc93dfb85b3e3cea7a00aa1f12f7a9d54d1916e64dafa33a77c09de2a"
+      "sha256": "86396883d508308225d6707a7be40d1fcf0bae97cb4c90a2835728ebf5fc8632"
     },
     {
-      "path": "sdk/ontology/actions/approveStoryboard.ts",
-      "sha256": "0b15118e0ecd9a2f181117aa79d06d62bb09105bb9cb74d4990bad73a26eb263"
+      "path": "sdk/ontology/actions/activateStyleRecipe.ts",
+      "sha256": "cecc0888406697877c83cac0ecbe643af25dab3942a372e8bcabb4da44716968"
     },
     {
-      "path": "sdk/ontology/actions/dispatchComfyJob.ts",
-      "sha256": "a1b9e8dca90c64802314745fc8663966fb7bf0e5d7fe5c6fc0c0f15bb516e723"
+      "path": "sdk/ontology/actions/approveStoryboardArtifact.ts",
+      "sha256": "9114d2724d7d825169d9b1eea96d07dffc018749c5c86fd1dc51a84f9bfbd6b3"
     },
     {
-      "path": "sdk/ontology/actions/publishMangaPage.ts",
-      "sha256": "158882072e6c690e52c0a84aaf8b6aa5fbca723d18c98058d0091fa7cdf5a19b"
+      "path": "sdk/ontology/actions/evaluatePerceptionAxis.ts",
+      "sha256": "fcc914b5dd0743f67652c960c628502506ba4f761b8c066f9728bd2d9f250180"
     },
     {
-      "path": "sdk/ontology/actions/resolveQualityGap.ts",
-      "sha256": "589b4d147e6f7ca8541e16a68407912c29f9d951dcc0b69aaa136c58eba8ff30"
+      "path": "sdk/ontology/actions/publishMangaWork.ts",
+      "sha256": "7072ca1de37016181722d16ab4337316ad36e60b2e78489acb5c6d4751788ccf"
     },
     {
-      "path": "sdk/ontology/actions/reviseStoryboard.ts",
-      "sha256": "4ab74ce30959c1ec1c9cea603aaed080372291c2243a01ec56a51abdfb865f41"
+      "path": "sdk/ontology/actions/reworkMangaPage.ts",
+      "sha256": "4ba948f2eccac13bd36feb34b0a939f86c14a1e76cb0ea1a656f2e8dc75b9e2e"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +48,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "59a68e5d2a4807ee6c8bf7a34b0c7db205761d288e28ce7810aa576f06afc0a8"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "a2979773ec47bd2d60cc9e1c655bf86a6cfa7c704ef938c7d319144102892d7b"
+      "sha256": "0a79ad500d6cdc4486efd68029f20f983d49645166499629a7f940e7a667b17a"
     },
     {
       "path": "sdk/ontology/objects/CharacterGraph.ts",
-      "sha256": "3b7f09354afc234ca1e52635239800fa817619b7a2069c71a0a761ac3ed58016"
-    },
-    {
-      "path": "sdk/ontology/objects/ComfyGatewayJob.ts",
-      "sha256": "f63349046ffc6785320e7142254cc3cbf143bb54e51befaca34933daef5fae18"
-    },
-    {
-      "path": "sdk/ontology/objects/ExpressionProfile.ts",
-      "sha256": "9b5023c577f0a3b8592d01246d4173cf41b0bf556c816e0e2408585297dd9a1e"
+      "sha256": "012be38aa03866076536349fb7a096f1f985d65bb0f89cced35de13be073b360"
     },
     {
       "path": "sdk/ontology/objects/MangaPage.ts",
-      "sha256": "01433333fd0e824933fab43ddeaaa6c26f4acaf5be4b65228ec3a6c3daeb0a38"
+      "sha256": "4d45fe4dea7c6b06d053bb1f93948b8a0d9a136cb0d25a34bf542c5d22989051"
     },
     {
-      "path": "sdk/ontology/objects/QualityGapRecord.ts",
-      "sha256": "0e44302af727803f5f34e607734450f3b8610abb6de67184aebc64edeeaa3451"
+      "path": "sdk/ontology/objects/MangaWork.ts",
+      "sha256": "85c4f975d40a723f2aa9dc4112545e1a9107091d7a2f1680368917a58c34b406"
     },
     {
-      "path": "sdk/ontology/objects/StoryboardEdn.ts",
-      "sha256": "96150d61056f8f2d3adba12e69aab96e4da1ce8037766f461b0c796ee9f003f8"
+      "path": "sdk/ontology/objects/PerceptionAxis.ts",
+      "sha256": "fae713207eee67a3afcef4e9869c4f975bd55bdf56f49dde38566f2767f3a67d"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "8fc988176bdb0a5bc5f061f740ad3e6ed98e0ee31f6c012e80a4d7966ffb16fc"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "9d67a1451379b5228054bf858fef5efc10fd37cc463e8e1e8ba3da744d4d631d"
+    },
+    {
+      "path": "sdk/ontology/objects/StoryboardArtifact.ts",
+      "sha256": "3c29baf20106d1c60813d084fc73502ff5d2f9226bc724aff86a0d61b8bc1c05"
+    },
+    {
+      "path": "sdk/ontology/objects/StyleRecipe.ts",
+      "sha256": "7103bcba922e5761c0912caeb2af028c24c30a80044850add658fbe31524af51"
     },
     {
       "path": "sdk/ontology/queries.ts",

@@ -1,10 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StoryboardEdn } from './StoryboardEdn.js';
-import type { CharacterGraph } from './CharacterGraph.js';
-import type { ComfyGatewayJob } from './ComfyGatewayJob.js';
-import type { QualityGapRecord } from './QualityGapRecord.js';
+import type { MangaWork } from './MangaWork.js';
+import type { StyleRecipe } from './StyleRecipe.js';
+import type { PerceptionAxis } from './PerceptionAxis.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,32 +19,41 @@ import type {
 
 export namespace MangaPage {
   export type PropertyKeys =
-    | 'cid'
+    | 'blobCid'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'pageNumber'
-    | 'publishedAt'
+    | 'isReworked'
+    | 'komawariLayoutId'
+    | 'ontologyVerificationState'
+    | 'pageOrder'
+    | 'renderQualityScore'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedPage: $SingleLinkAccessor<QualityGapRecord>;
-    readonly influencingGraph: $SingleLinkAccessor<CharacterGraph>;
-    readonly originatingJob: $SingleLinkAccessor<ComfyGatewayJob>;
-    readonly storyboards: StoryboardEdn.ObjectSet;
+    readonly appliedRecipes: StyleRecipe.ObjectSet;
+    readonly evaluatedAxes: PerceptionAxis.ObjectSet;
+    readonly parentWork: $SingleLinkAccessor<MangaWork>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Cid'
+     *   display name: 'BlobCid'
      */
-    readonly cid: $PropType['string'] | undefined;
+    readonly blobCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,21 +87,39 @@ export namespace MangaPage {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IsReworked'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly isReworked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageNumber'
+     *   display name: 'KomawariLayoutId'
      */
-    readonly pageNumber: $PropType['integer'] | undefined;
+    readonly komawariLayoutId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PageOrder'
+     */
+    readonly pageOrder: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenderQualityScore'
+     */
+    readonly renderQualityScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,7 +162,7 @@ export interface MangaPage extends $ObjectTypeDefinition {
     strictProps: MangaPage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MangaPage';
-    description: 'A published manga page stored as a R2 blob with D1 work-row metadata.';
+    description: 'A single page within a manga work, stored as R2 blob with associated komawari layout geometry.';
     displayName: 'Manga Page';
     icon: {
       type: 'blueprint';
@@ -145,16 +171,15 @@ export interface MangaPage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedPage: $ObjectMetadata.Link<QualityGapRecord, false>;
-      influencingGraph: $ObjectMetadata.Link<CharacterGraph, false>;
-      originatingJob: $ObjectMetadata.Link<ComfyGatewayJob, false>;
-      storyboards: $ObjectMetadata.Link<StoryboardEdn, true>;
+      appliedRecipes: $ObjectMetadata.Link<StyleRecipe, true>;
+      evaluatedAxes: $ObjectMetadata.Link<PerceptionAxis, true>;
+      parentWork: $ObjectMetadata.Link<MangaWork, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +188,15 @@ export interface MangaPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Cid'
+       *   display name: 'BlobCid'
        */
-      cid: $PropertyDef<'string', 'nullable', 'single'>;
+      blobCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,21 +230,39 @@ export interface MangaPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IsReworked'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReworked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageNumber'
+       *   display name: 'KomawariLayoutId'
        */
-      pageNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      komawariLayoutId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PageOrder'
+       */
+      pageOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenderQualityScore'
+       */
+      renderQualityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

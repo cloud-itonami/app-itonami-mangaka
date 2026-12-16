@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/mangaka-ai-manga-pipeline-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/mangaka-ai-publishing-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-mangaka-v1';
 /**

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MangaPage } from './MangaPage.js';
+import type { MangaWork } from './MangaWork.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,30 +15,47 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace StoryboardEdn {
+export namespace StoryboardArtifact {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'ednContent'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'pipelineInputTimestamp'
+    | 'repositoryAnchorId'
     | 'revisionCount'
-    | 'sourcePageCid'
+    | 'sourceWorkId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourcePage: $SingleLinkAccessor<MangaPage>;
+    readonly sourceWork: $SingleLinkAccessor<MangaWork>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EdnContent'
+     */
+    readonly ednContent: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +89,33 @@ export namespace StoryboardEdn {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineInputTimestamp'
+     */
+    readonly pipelineInputTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RevisionCount'
      */
     readonly revisionCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePageCid'
+     *   display name: 'SourceWorkId'
      */
-    readonly sourcePageCid: $PropType['string'] | undefined;
+    readonly sourceWorkId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,35 +131,35 @@ export namespace StoryboardEdn {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<StoryboardEdn, StoryboardEdn.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<StoryboardArtifact, StoryboardArtifact.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StoryboardEdn.Props = keyof StoryboardEdn.Props,
-  > = $Osdk.Instance<StoryboardEdn, OPTIONS, K>;
+    K extends keyof StoryboardArtifact.Props = keyof StoryboardArtifact.Props,
+  > = $Osdk.Instance<StoryboardArtifact, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StoryboardEdn.Props = keyof StoryboardEdn.Props,
+    K extends keyof StoryboardArtifact.Props = keyof StoryboardArtifact.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface StoryboardEdn extends $ObjectTypeDefinition {
+export interface StoryboardArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'StoryboardEdn';
+  apiName: 'StoryboardArtifact';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: StoryboardEdn.ObjectSet;
-    props: StoryboardEdn.Props;
-    linksType: StoryboardEdn.Links;
-    strictProps: StoryboardEdn.StrictProps;
+    objectSet: StoryboardArtifact.ObjectSet;
+    props: StoryboardArtifact.Props;
+    linksType: StoryboardArtifact.Links;
+    strictProps: StoryboardArtifact.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'StoryboardEdn';
-    description: 'A storyboard written in EDN format that feeds back into the mangaka pipeline as input.';
-    displayName: 'Storyboard EDN';
+    apiName: 'StoryboardArtifact';
+    description: 'An EDN storyboard export that feeds back into the mangaka pipeline as input for the next generation cycle.';
+    displayName: 'Storyboard Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -132,13 +167,13 @@ export interface StoryboardEdn extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourcePage: $ObjectMetadata.Link<MangaPage, false>;
+      sourceWork: $ObjectMetadata.Link<MangaWork, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +182,21 @@ export interface StoryboardEdn extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EdnContent'
+       */
+      ednContent: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +230,33 @@ export interface StoryboardEdn extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineInputTimestamp'
+       */
+      pipelineInputTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RevisionCount'
        */
       revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePageCid'
+       *   display name: 'SourceWorkId'
        */
-      sourcePageCid: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceWorkId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,7 +270,7 @@ export interface StoryboardEdn extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.StoryboardEdn';
+    rid: 'ri.StoryboardArtifact';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -213,13 +278,13 @@ export interface StoryboardEdn extends $ObjectTypeDefinition {
   };
 }
 
-export const StoryboardEdn = {
+export const StoryboardArtifact = {
   type: 'object',
-  apiName: 'StoryboardEdn',
+  apiName: 'StoryboardArtifact',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.StoryboardEdn',
+    rid: 'ri.StoryboardArtifact',
   },
-} satisfies StoryboardEdn & { internalDoNotUseMetadata: { rid: string } } as StoryboardEdn;
+} satisfies StoryboardArtifact & { internalDoNotUseMetadata: { rid: string } } as StoryboardArtifact;

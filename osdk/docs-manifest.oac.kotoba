@@ -1,0 +1,216 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-mangaka
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.mangakaaipublishing.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-mangaka")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 34)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.ai-gftd-project-mangaka.md")
+    (:md/role :doc)
+    (:md/bytes 2489)
+    (:md/sha256 "b29f18404aad1e1106b4c6011652ed6f2cebf879e3df16892ed1d1ab80e1dab4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 12933)
+    (:md/sha256 "da6dd02bd3f4af317d7214b21e9b45130b0fcf5804b24a95a9461dcadb63e0d8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 3319)
+    (:md/sha256 "50d527ecb336f367baae74ec5c20f84dfbc3931e0240afb20346f8221856eac7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2947)
+    (:md/sha256 "81fed30027b62db976bff00134f116693d32c3e74bcdcf045e07b749df4eb931"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "RUNBOOK.md")
+    (:md/role :doc)
+    (:md/bytes 16719)
+    (:md/sha256 "e6fdb9d5c2280e1ae54055985f8b8076f006c18468dbce927f6d379d877eb0ba"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "app/README.md")
+    (:md/role :readme)
+    (:md/bytes 2941)
+    (:md/sha256 "3ec18244e0861047e08b480a5a5ff425aaaae8322ec95a4de14d00777fc7f98a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "clj-edge/README.md")
+    (:md/role :readme)
+    (:md/bytes 1501)
+    (:md/sha256 "407e1494d5b9d230a70ffd503d1ee4e9619a758d53c7ad61c483e4f91dfe14c8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "clj/AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6454)
+    (:md/sha256 "c9f2b97f5d55d75fd484b692d456d83fc954a35daeb261a33b79a82e40e13d2a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "clj/ARCHITECTURE.md")
+    (:md/role :spec)
+    (:md/bytes 5034)
+    (:md/sha256 "7a7cc45cd692109247bd25a932cce30f98e4248690d2036add5144ee6451b0ac"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "clj/README.md")
+    (:md/role :readme)
+    (:md/bytes 14247)
+    (:md/sha256 "56b31aadd19b4932e4fe929e3cf73786d52ab39ec78526626c2a20e418bf3e34"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "data/ghosthacker/IMPORT.md")
+    (:md/role :doc)
+    (:md/bytes 5222)
+    (:md/sha256 "0e3a1971c477d4ea9c89c7585b0bb6ec388ab0ec4fef74ba4c3c406665c687a9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "data/ghosthacker/README.md")
+    (:md/role :readme)
+    (:md/bytes 8720)
+    (:md/sha256 "57e7f6dc772408f7c442aa86c4e0469d782b40fb656c90a763e4a0b98038cd85"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "data/ghosthacker/TRAINING_PIPELINE.md")
+    (:md/role :doc)
+    (:md/bytes 7968)
+    (:md/sha256 "f312c3b1b862af3e9d066cf84f0372dd35ae1e42ea8ae1aead5a98f677534f5a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-14
+    (:md/path "data/ghosthacker/VRM_AUTHORING_STACK.md")
+    (:md/role :doc)
+    (:md/bytes 9989)
+    (:md/sha256 "d2bd4d8c6ab9ebf3fddd4bf8db1749bb74ff9af9550d25bb417c8da44c12b0d9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-15
+    (:md/path "data/ghosthacker/VRM_INGEST.md")
+    (:md/role :doc)
+    (:md/bytes 7500)
+    (:md/sha256 "39af3b532d3765c983fd53056c48bda9f1cb23a79a22117f4d8ff3224f4ba2df"))
+
+  (instance :gov/DocumentationArtifact :md/doc-16
+    (:md/path "data/ghosthacker/docs/adr/2026-05-11-langgraph-image-pipeline.md")
+    (:md/role :adr)
+    (:md/bytes 18913)
+    (:md/sha256 "88eb636842dc58b58794f62e0f0795f9b8e93097f82a76a31fd7f1a4c8dbda65"))
+
+  (instance :gov/DocumentationArtifact :md/doc-17
+    (:md/path "data/ghosthacker/drafts/arc-structure.md")
+    (:md/role :doc)
+    (:md/bytes 24311)
+    (:md/sha256 "c1d6bf2dec204f3bd37dd34dce005d56e3d44a9fd8a94f051663e68377da4f29"))
+
+  (instance :gov/DocumentationArtifact :md/doc-18
+    (:md/path "data/ghosthacker/drafts/comparative-study-ch1.md")
+    (:md/role :doc)
+    (:md/bytes 25166)
+    (:md/sha256 "67a00f0afeb351cbd9559cce6974bee755cba78a9d62549ce22f94db9c8e097e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-19
+    (:md/path "data/ghosthacker/drafts/oneshot-ec-scam-takeover.md")
+    (:md/role :doc)
+    (:md/bytes 33621)
+    (:md/sha256 "c73bacd3e06f48a7962a8d772d4b0aa4ffe7dfdd2cff4e32a858235cf1223bb5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-20
+    (:md/path "data/ghosthacker/drafts/oneshot-password-wa-oboeruna.md")
+    (:md/role :doc)
+    (:md/bytes 76549)
+    (:md/sha256 "2f0df24c18073e49e7f717cfb5a359408fa36235ef16874d37c2263b0c249702"))
+
+  (instance :gov/DocumentationArtifact :md/doc-21
+    (:md/path "data/ghosthacker/drafts/policy-direction-iii.md")
+    (:md/role :doc)
+    (:md/bytes 23778)
+    (:md/sha256 "8a64b794b2fb2798622d28e2f7fa335f89f4aaa7769da0e74f69172c3550e51d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-22
+    (:md/path "data/ghosthacker/scripts/lg-image-gen/README.md")
+    (:md/role :readme)
+    (:md/bytes 11181)
+    (:md/sha256 "eb1cd7c20210ffd5c18ab93eac99152fea3d1c95ae07e16a5ff6ac8e1cd3472e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-23
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 5094)
+    (:md/sha256 "77bab3ee0c62957d0515a2a32b0c10f9b9d1193c47087817284a75a30c116f0e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-24
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1106)
+    (:md/sha256 "6cf4ad668228f9e7eb55c2cacf9ae5bd28edf79f79cbfee1e9dcafd3bf9cebe3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-25
+    (:md/path "hermes/profiles/mangaka/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 634)
+    (:md/sha256 "8cc356ead9a4945660aa403280030fd861d82367590b4cfcb7ffc937f112dce5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-26
+    (:md/path "lg-image-gen/README.md")
+    (:md/role :readme)
+    (:md/bytes 11181)
+    (:md/sha256 "eb1cd7c20210ffd5c18ab93eac99152fea3d1c95ae07e16a5ff6ac8e1cd3472e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-27
+    (:md/path "lg-video-gen/README.md")
+    (:md/role :readme)
+    (:md/bytes 4691)
+    (:md/sha256 "9cccfe682d5a37b56a579c192604c0a4d3cf7cd745c1f35bd95506030ed10acd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-28
+    (:md/path "lg-video-gen/docs/minimax-h3-huggingface.md")
+    (:md/role :doc)
+    (:md/bytes 3275)
+    (:md/sha256 "a563d36bc988ac7c55247210808c23ab890de5c64583e6a468945b0f30a8a9f2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-29
+    (:md/path "lg-video-gen/docs/name-character-steps.md")
+    (:md/role :doc)
+    (:md/bytes 2659)
+    (:md/sha256 "d4123c6609f453334d08544b958d78046be09aba536b1d0c18e1e901af7a8404"))
+
+  (instance :gov/DocumentationArtifact :md/doc-30
+    (:md/path "lg/DEPLOY-GHOSTHACKER-IMPORT.md")
+    (:md/role :doc)
+    (:md/bytes 6611)
+    (:md/sha256 "ee0fd0110299151be76323809a4e8ecf325c70f748b545bc8db20044ae8870d8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-31
+    (:md/path "lg/scripts/demo_outputs/topology.mermaid.md")
+    (:md/role :doc)
+    (:md/bytes 1867)
+    (:md/sha256 "54fefe3aaf612a989e6be501bbe7a4c90ae8a27d325fb62b71ac529923e914e7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-32
+    (:md/path "reader/BUILD-TOOLCHAIN.md")
+    (:md/role :doc)
+    (:md/bytes 8369)
+    (:md/sha256 "902bd8fc8c341a0e02c459c8ae24d37bb84a06d846d2e5a956b7498ec5b05af8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-33
+    (:md/path "reader/README.md")
+    (:md/role :readme)
+    (:md/bytes 1319)
+    (:md/sha256 "7ed124d07d481f17a8b789410fe91eee4cfb18395354b3fc9b5c30375c8016ee"))
+
+  (instance :gov/DocumentationArtifact :md/doc-34
+    (:md/path "studio/README.md")
+    (:md/role :readme)
+    (:md/bytes 3774)
+    (:md/sha256 "d0d637f555c3348bfec469cd0906fee5332ee068bf96f8ed1c9077885f773e2d"))
+
+)
