@@ -47,7 +47,8 @@ The studio lands as a later phase behind its own broker/murakumo review.
 - `cargo build --locked` in `app/src-tauri` (after `cargo generate-lockfile`
   if the lock is absent).
 - `npm run build:android`: via `sh scripts/android-apk.sh` (needs Android
-  SDK + NDK 27, JDK 21, `aarch64-linux-android` Rust target).
+  SDK + NDK 27, JDK 21, `aarch64-linux-android` and `x86_64-linux-android` Rust targets;
+  `sh scripts/android-apk.sh --release` builds the unsigned release APK that the CI job `apk` keeps).
 
 ## Screen inventory (390x844)
 

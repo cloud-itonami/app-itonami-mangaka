@@ -1,6 +1,6 @@
 {
   "schema": "awai-repo-ci.v1",
-  "image": "awai-ci-node24:20261216",
+  "image": "awai-ci-android:20261224",
   "jobs": [
     {
       "id": "osdk",
@@ -14,6 +14,29 @@
           "run": "pnpm run check",
           "timeoutSec": 900
         }
+      ]
+    },
+    {
+      "id": "apk",
+      "tier": "main",
+      "workdir": "app",
+      "install": [
+        "npm ci --no-audit --no-fund",
+        "sh scripts/android-apk.sh --release"
+      ],
+      "steps": [
+        {
+          "id": "release-apk",
+          "run": "sh scripts/android-apk.sh --release && mkdir -p release-apk && cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk release-apk/mangaka-unsigned.apk",
+          "timeoutSec": 2700
+        },
+        {
+          "id": "both-abis",
+          "run": "\"$ANDROID_HOME\"/build-tools/36.0.0/aapt2 dump badging release-apk/mangaka-unsigned.apk > /tmp/badging && head -n 3 /tmp/badging && grep native-code /tmp/badging && grep -q \"^package: name='network.itonami.mangaka' versionCode='2000' versionName='0.2.0'\" /tmp/badging && grep -q \"^native-code: 'arm64-v8a' 'x86_64'$\" /tmp/badging"
+        }
+      ],
+      "artifacts": [
+        "app/release-apk/mangaka-unsigned.apk"
       ]
     }
   ]
