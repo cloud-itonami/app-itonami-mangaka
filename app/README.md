@@ -37,7 +37,7 @@ The studio lands as a later phase behind its own broker/murakumo review.
 - No POST, no secrets, no D1/R2, no broker, no murakumo in phase 1.
 - Rust exposes only `awai_host_info`; there is no filesystem/shell/installer
   permission. The Android `INTERNET` permission is declared by
-  `scripts/android-apk.sh` (see below).
+  `scripts/android-apk.mts` (see below).
 
 ## Build and test
 
@@ -46,9 +46,9 @@ The studio lands as a later phase behind its own broker/murakumo review.
 - `npm test`: builds, then `node --test test/*.test.mjs`.
 - `cargo build --locked` in `app/src-tauri` (after `cargo generate-lockfile`
   if the lock is absent).
-- `npm run build:android`: via `sh scripts/android-apk.sh` (needs Android
+- `npm run build:android`: via `node scripts/android-apk.mts` (needs Android
   SDK + NDK 27, JDK 21, `aarch64-linux-android` and `x86_64-linux-android` Rust targets;
-  `sh scripts/android-apk.sh --release` builds the unsigned release APK that the CI job `apk` keeps).
+  `node scripts/android-apk.mts --release` builds the unsigned release APK that the CI job `apk` keeps).
 
 ## Screen inventory (390x844)
 
