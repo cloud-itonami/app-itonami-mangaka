@@ -1,6 +1,6 @@
 {
   "name": "@itonami/mangaka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "itonami": {
@@ -13,10 +13,10 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs test/*.test.mts",
     "tauri": "tauri",
     "build:desktop": "npm run build && tauri build --no-bundle",
-    "build:android": "sh scripts/android-apk.sh"
+    "build:android": "node scripts/android-apk.mts"
   },
   "devDependencies": {
     "@tauri-apps/cli": "3.0.0-alpha.6"
