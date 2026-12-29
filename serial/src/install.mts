@@ -23,7 +23,7 @@ export function plist(node: string): string {
 <key>ProgramArguments</key><array>${[node, join(CURRENT, 'mangaka/serial/src/run.mts'), 'tick', '--trigger', 'schedule'].map(str).join('')}</array>
 <key>StartCalendarInterval</key><dict><key>Minute</key><integer>${MINUTE}</integer></dict>
 <key>EnvironmentVariables</key><dict><key>PATH</key>${str('/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin')}<key>CLOUDFLARE_ACCOUNT_ID</key>${str(ACCOUNT)}</dict>
-<key>ProcessType</key>${str('Background')}<key>LowPriorityIO</key><true/>
+<key>ProcessType</key>${str('Standard')}
 <key>StandardOutPath</key>${str(join(STATE, 'tick.log'))}<key>StandardErrorPath</key>${str(join(STATE, 'tick.log'))}
 </dict></plist>
 `;
