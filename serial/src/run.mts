@@ -58,7 +58,7 @@ const load = <T,>(f: string): T => JSON.parse(readFileSync(f, 'utf8'));
 const store = (f: string, v: unknown) => { writeFileSync(`${f}.part`, JSON.stringify(v, null, 1)); renameSync(`${f}.part`, f); };
 const log = (s: string) => console.log(`${new Date().toISOString()} ${s}`);
 const run = (cmd: string, args: string[], timeout = 300_000, cwd?: string) => new Promise<string>((ok, no) => execFile(cmd, args, { timeout, cwd, maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(Object.assign(new Error(`${cmd.split('/').pop()} ${args[0]?.split('/').pop()}: ${e.killed ? `no answer in ${timeout / 1000} s. ` : ''}${(err || out || e.message).replace(/Pseudo-terminal.*\n/, '').slice(-400)}`), { code: (e as any).code })) : ok(out))));
-const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20'];
+const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ConnectionAttempts=6', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=8'];
 const ssh = (cmd: string, timeout?: number) => run('ssh', [...SSH, GAD, cmd], timeout);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -172,6 +172,13 @@ async function record(a: Active, c: Chapter, db: Db) {
   await db.run(`UPDATE chapter SET record_json=${q(JSON.stringify(rec))} WHERE id=${q(c.id)} AND content_sha256=${q(a.sha256!)};`);
 }
 
+export interface Run { id: string; trigger: string; started_at: string; finished_at: string; outcome: string; chapter_id: string | null; detail: string }
+/** The public health page names the step that failed, not this host's error text. */
+export function runRows(rows: Run[]): string {
+  const open = (r: Run) => (r.outcome === 'failed' || r.outcome === 'blocked' ? r.detail.split(':')[0]! : r.outcome === 'published' || r.outcome === 'waiting' ? r.detail : '');
+  return `INSERT INTO run (id, trigger, started_at, finished_at, outcome, chapter_id, detail) VALUES ${rows.map((r) => `(${[r.id, r.trigger, r.started_at, r.finished_at, r.outcome, r.chapter_id, open(r)].map(q).join(', ')})`).join(', ')} ON CONFLICT DO NOTHING;`;
+}
+
 async function tick(trigger: string): Promise<number> {
   mkdirSync(join(P.state, 'chapters'), { recursive: true });
   const lock = join(P.state, 'tick.lock');
@@ -207,11 +214,10 @@ async function tick(trigger: string): Promise<number> {
     const a = s.active; outcome = e instanceof Blocked ? 'blocked' : e instanceof Working ? 'working' : e instanceof Waiting ? 'waiting' : 'failed'; detail = `${a && a.step !== 'done' ? a.step : 'script'}: ${(e as Error).message}`.slice(0, 500);
     if (a && a.step !== 'done') { a.note = detail; if (e instanceof Blocked && a.step === 'draw' && a.round < MAX_ROUNDS - 1) a.round++; save(); }
   } finally { rmSync(lock, { force: true }); }
-  const row = { id: `${startedAt}-${process.pid}`, trigger, started_at: startedAt, finished_at: new Date().toISOString(), outcome, chapter_id: chapterId, detail };
+  const row: Run = { id: `${startedAt}-${process.pid}`, trigger, started_at: startedAt, finished_at: new Date().toISOString(), outcome, chapter_id: chapterId, detail };
   log(`${outcome} ${detail}`); appendFileSync(join(P.state, 'runs.jsonl'), JSON.stringify(row) + '\n');
-  // The public health page names the step that failed, not this host's error text.
-  const open = outcome === 'failed' || outcome === 'blocked' ? detail.split(':')[0]! : outcome === 'published' || outcome === 'waiting' ? detail : '';
-  await db.run(`INSERT INTO run (id, trigger, started_at, finished_at, outcome, chapter_id, detail) VALUES (${[row.id, trigger, startedAt, row.finished_at, outcome, chapterId, open].map(q).join(', ')}) ON CONFLICT DO NOTHING;`).catch((e) => { log(`run row not stored: ${e.message}`); });
+  // The last runs go up together, so a row the database missed is there after the next run.
+  await db.run(runRows(readFileSync(join(P.state, 'runs.jsonl'), 'utf8').trim().split('\n').slice(-20).map((l) => JSON.parse(l)))).catch((e) => { log(`run rows not stored: ${e.message}`); });
   return outcome === 'failed' || outcome === 'blocked' ? 1 : 0;
 }
 
