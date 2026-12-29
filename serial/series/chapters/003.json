@@ -1,0 +1,778 @@
+{
+ "id": "sanpun-okure-003",
+ "number": 3,
+ "title": "あしたへの手紙",
+ "logline": "三分のすきまに浮かぶ、びんの中の手紙。持ち主はいない、とカイは言うけれど。",
+ "pages": [
+  {
+   "layout": "splash",
+   "title": true,
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "sitting on a lighthouse balcony railing, holding an envelope, paper planes flying in the wind, starry night sky, sea, looking at the sky, full body, from below"
+    }
+   ]
+  },
+  {
+   "layout": "open4",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, scenery, harbour town on a hill at sunset, clear sky, single white lighthouse, sea, long shadows, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "雨あがりの夕方",
+       "at": [
+        0.9,
+        0.24
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "sitting at a workbench, packing a small shoulder bag, side view, clock shop interior, happy, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "今日は、何が\n流れつくかな",
+       "at": [
+        0.2,
+        0.2
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "smiling kindly, holding a small paper bag in front of his chest, looking at viewer, upper body, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "傘の礼だ。\nまんじゅう、\nもっていけ",
+       "at": [
+        0.24,
+        0.24
+       ],
+       "tail": [
+        0.45,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "happy, sparkling eyes, holding a paper bag with both hands, close-up, from front",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ふたつ\nもらっていい?",
+       "at": [
+        0.14,
+        0.4
+       ],
+       "tail": [
+        0.36,
+        0.5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "hero3",
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "sitting on a spiral stone staircase, resting chin on hand, smile, looking at viewer, night, light from window, full body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "今日は、\n早いね",
+       "at": [
+        0.86,
+        0.2
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding out a paper bag toward viewer, big smile, upper body, tower interior",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "おみやげ!",
+       "at": [
+        0.78,
+        0.22
+       ],
+       "tail": [
+        0.58,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "surprised, wide eyes, blush, close-up of face, simple dark background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……ぼくに?",
+       "at": [
+        0.22,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "tall4",
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "holding a small round steamed bun with both hands, looking down at it, gentle smile, steam, standing by a tall window, night, full body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "あったかいって、\nこういうことか",
+       "at": [
+        0.8,
+        0.13
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, message in a bottle, small round glass bottle, cork, rolled paper letter inside, still life, simple dark background",
+     "sfx": [
+      {
+       "text": "コツン",
+       "at": [
+        0.5,
+        0.76
+       ],
+       "size": 70,
+       "rotate": -6
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "looking to the side, curious, head tilt, upper body, tower interior, night",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "これ、手紙?",
+       "at": [
+        0.24,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.5
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, scenery, calm night sea, horizon, full moon, moonlight reflection on the water, stars, clouds, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "びんの中の、\n古い手紙",
+       "at": [
+        0.92,
+        0.32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "talk4",
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "looking away, sad smile, side view, dark background, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "それは、\nいいんだ",
+       "at": [
+        0.8,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding a sealed envelope with both hands, looking at viewer, puzzled, upper body, from front, night",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "持ち主は?",
+       "at": [
+        0.22,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "close-up of face, downcast eyes, hair over eyes, scarf covering mouth, wide",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……いないよ",
+       "at": [
+        0.1,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "pointing at viewer, confident smile, upper body, from front, night sky, hair flowing in the wind",
+     "fx": "focus",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "カイ、うそが\nへただね",
+       "at": [
+        0.87,
+        0.34
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ビシッ",
+       "at": [
+        0.2,
+        0.8
+       ],
+       "size": 120,
+       "rotate": -12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "memory4",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "1boy, solo, from behind, silhouette, standing alone on a lighthouse balcony, long scarf in the wind, vast starry sky, sea, very wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "番人には、\n三分しかない",
+       "at": [
+        0.9,
+        0.3
+       ]
+      },
+      {
+       "kind": "caption",
+       "text": "朝も、昼も、\n見たことがない",
+       "at": [
+        0.09,
+        0.36
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "writing at a small desk, looking down, candle light, quiet, upper body, from front",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "だから、\n書いたんだ",
+       "at": [
+        0.2,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, still life, rolled paper and an empty glass bottle and a pencil on a wooden desk, candle light",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "何度も、何度も",
+       "at": [
+        0.82,
+        0.2
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "smile, looking up at the night sky, wind, scarf flowing, side view, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "あしたの、\nだれかに",
+       "at": [
+        0.86,
+        0.36
+       ],
+       "tail": [
+        0.64,
+        0.46
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "beats4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "reading a sheet of paper held in both hands, soft smile, upper body, from front, lamp light",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "読むよ",
+       "at": [
+        0.87,
+        0.3
+       ],
+       "tail": [
+        0.64,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, letter, envelope, old paper, ribbon, feather pen, still life on a desk, moonlight, close-up",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "「あしたは、\nどんな天気ですか」",
+       "at": [
+        0.82,
+        0.26
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "embarrassed, blush, hiding mouth behind scarf, looking away, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……へんな\n手紙だろ",
+       "at": [
+        0.2,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "gentle smile, close-up of face, looking at viewer, starry sky behind",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ぜんぜん。\n返事、書くね",
+       "at": [
+        0.87,
+        0.38
+       ],
+       "tail": [
+        0.64,
+        0.46
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "run4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "kneeling on the floor, writing on paper with a pencil, hurried, determined, dynamic angle, wind, papers flying around",
+     "fx": "speed",
+     "sfx": [
+      {
+       "text": "カリカリカリ",
+       "at": [
+        0.26,
+        0.84
+       ],
+       "size": 84,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, inside a tall clock tower, long pendulum and large cogwheels, dust, vertical, light from above",
+     "sfx": [
+      {
+       "text": "ゴゴゴゴ",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "size": 84,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, large clock face, roman numerals, minute hand close to twelve, dark, close-up",
+     "sfx": [
+      {
+       "text": "チッ チッ",
+       "at": [
+        0.4,
+        0.74
+       ],
+       "size": 66,
+       "rotate": -6
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "worried, reaching out one hand, wind, scarf blowing, upper body, night",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "もう、\n時間が!",
+       "at": [
+        0.17,
+        0.27
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "rapid5",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, glass bottle with a rolled paper inside, cork, on a wooden floor, moonlight, still life",
+     "sfx": [
+      {
+       "text": "キュッ",
+       "at": [
+        0.76,
+        0.2
+       ],
+       "size": 66,
+       "rotate": 8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "shouting, open mouth, eyes determined, face, wind, upper body",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "カイ!",
+       "at": [
+        0.24,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.4
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, glass bottle flying through the air, motion blur, speed, night sky, stars, wide shot",
+     "fx": "speed",
+     "sfx": [
+      {
+       "text": "ヒュッ",
+       "at": [
+        0.3,
+        0.5
+       ],
+       "size": 120,
+       "rotate": -6
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "catching a glass bottle with both hands, surprised, wind, upper body, night",
+     "sfx": [
+      {
+       "text": "パシッ",
+       "at": [
+        0.76,
+        0.2
+       ],
+       "size": 80,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "happy smile, tears in eyes, close-up of face, light from behind, wind",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……ありがとう",
+       "at": [
+        0.24,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.42
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "light3",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, scenery, white lighthouse tower on a cliff at night, glowing lantern room, long horizontal light beam across clear sky, calm sea, many stars, village lights, wide shot",
+     "fx": "flash",
+     "sfx": [
+      {
+       "text": "カッ",
+       "at": [
+        0.8,
+        0.26
+       ],
+       "size": 190,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "soft smile, closed mouth, looking up at the sky, upper body, from side, night, stars, hair in the wind, close-up",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ちゃんと、\nとどいたよね",
+       "at": [
+        0.88,
+        0.36
+       ],
+       "tail": [
+        0.66,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, one small empty paper bag on a stone balcony floor, moonlight, railing, sea beyond, quiet",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "からっぽの袋が、\nひとつ",
+       "at": [
+        0.1,
+        0.42
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "close4",
+   "panels": [
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "cheerful laugh, shop interior, lamp light, holding a teacup, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "まんじゅう、\nうまかったか",
+       "at": [
+        0.18,
+        0.24
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "big smile, closed eyes, happy, portrait, face, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ふたりとも、\n気に入ったよ",
+       "at": [
+        0.22,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, one small round glass bottle on a windowsill, folded letter beside it, night sky and stars outside the window, still life",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "「あしたは晴れ。\nまた行くね」",
+       "at": [
+        0.86,
+        0.4
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, scenery, sunrise over the sea, single white lighthouse, seagulls, clear morning sky, clouds, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "そして、\n朝がきた",
+       "at": [
+        0.9,
+        0.26
+       ]
+      }
+     ]
+    }
+   ],
+   "end": true
+  }
+ ]
+}
