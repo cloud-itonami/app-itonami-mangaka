@@ -1,6 +1,7 @@
 /**
- * The Mangaka runner on the 21mbp host. launchd calls `tick` every hour; one new chapter comes out per day at most.
- *   node run.mts tick [--trigger schedule|manual]   write -> draw and check -> publish -> post -> record
+ * The Mangaka runner on the 21mbp host. launchd calls `tick` every hour; the first chapters come out at launch, then one a week.
+ * It takes the next reviewed chapter in series/chapters (NNN.json with NNN.picks.json); with none left it waits and says so.
+ *   node run.mts tick [--trigger schedule|manual]   next reviewed script -> draw and check -> publish -> post -> record
  *   node run.mts status | stop [reason] | start | withdraw <chapter id> | profile
  * Every step looks at what already exists before it acts, so a tick after a failure carries on where the last one ended.
  */
@@ -14,23 +15,22 @@ import { FONTS } from './compose.mts';
 import { d1, putBytes, q, rawCid, sha256, type Db } from './store.mts';
 import { TAGGER } from './tagger.mts';
 import type { Bible, Chapter } from './types.mts';
-import { writeChapter } from './writer.mts';
 
 export const ORIGIN = 'https://mangaka.itonami.app', PDS = 'https://pds.yataverse.com', DID = 'did:web:mangaka.pds.yataverse.com';
-/** One chapter a day: about 40 minutes of gad's GPU, which is otherwise free, and 15 short single-file Qwen4 requests. */
-export const HOURS_BETWEEN = 23;
+/** A chapter takes about 25 minutes of gad's GPU, which is otherwise free, and no Murakumo slot. */
+export const LAUNCH = 3, HOURS_BETWEEN = 7 * 24 - 1;
 const MAX_ROUNDS = 3, WAIT_MS = 100 * 60_000;
 
 export type Step = 'draw' | 'publish' | 'post' | 'record' | 'done';
 export interface Active { id: string; step: Step; round: number; startedAt: string; sha256?: string; posting?: string; postUri?: string; note?: string }
-export interface State { active: Active | null; lastPublishedAt: string | null; retractVerifiedAt?: string }
+export interface State { active: Active | null; lastPublishedAt: string | null; lastNumber?: number; retractVerifiedAt?: string }
 export const emptyState = (): State => ({ active: null, lastPublishedAt: null });
 
 /** What this tick should do. A stopped runner does nothing; an unfinished chapter comes before a new one. */
 export function decide(s: State, stopped: boolean, now: number, trigger: string): 'stopped' | 'resume' | 'new' | 'idle' {
   if (stopped) return 'stopped';
   if (s.active && s.active.step !== 'done') return 'resume';
-  if (trigger === 'manual' || !s.lastPublishedAt) return 'new';
+  if (trigger === 'manual' || !s.lastPublishedAt || (s.lastNumber ?? 0) < LAUNCH) return 'new';
   return now - Date.parse(s.lastPublishedAt) >= HOURS_BETWEEN * 3_600_000 ? 'new' : 'idle';
 }
 
@@ -63,8 +63,10 @@ const ssh = (cmd: string, timeout?: number) => run('ssh', [...SSH, GAD, cmd], ti
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const chapterFile = (id: string) => { const own = join(P.state, 'chapters', `${id}.json`), shipped = join(P.series, 'chapters', `${id.slice(-3)}.json`); return existsSync(own) ? own : shipped; };
+const picksFile = (id: string) => join(P.series, 'chapters', `${id.slice(-3)}.picks.json`);
 class Blocked extends Error {}
 class Working extends Error {}
+class Waiting extends Error {}
 
 async function draw(a: Active, b: Bible, c: Chapter) {
   const dir = `${GAD_DIR}/jobs/${a.id}`, local = join(P.state, 'chapters', a.id);
@@ -77,7 +79,7 @@ async function draw(a: Active, b: Bible, c: Chapter) {
     await ssh(`mkdir -p ${dir} ${GAD_DIR}/src`);
     if (!(st.same && ['drawing', 'printing'].includes(st.status?.outcome) && await ssh(`kill -0 ${Number(st.status.pid)} && echo up || true`).then((x) => x.includes('up')))) {
       await run('rsync', ['-a', '--delete', '-e', `ssh ${SSH.join(' ')}`, `${here}`, `${GAD}:${GAD_DIR}/src/`]);
-      const picks = join(P.series, 'chapters', `${a.id.slice(-3)}.picks.json`);
+      const picks = picksFile(a.id);
       await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(local, 'chapter.json'), join(local, 'bible.json'), ...(existsSync(picks) ? [picks] : []), `${GAD}:${dir}/`]);
       if (existsSync(picks)) await ssh(`mv ${dir}/${a.id.slice(-3)}.picks.json ${dir}/picks.json`);
       await ssh(`cd ${GAD_DIR} && rm -f ${dir}/status.json && setsid nohup ${GAD_NODE} --experimental-strip-types --no-warnings src/studio.mts ${dir} --round ${a.round} > ${dir}/log.txt 2>&1 < /dev/null &`);
@@ -186,8 +188,9 @@ async function tick(trigger: string): Promise<number> {
     if (what === 'stopped') detail = readFileSync(stopFile, 'utf8').trim().slice(0, 200);
     if (what === 'new') {
       const rows = await db.run('SELECT id, number, title, logline FROM chapter ORDER BY number'), number = Math.max(0, ...rows.map((r) => r.number)) + 1, id = `${b.seriesId}-${String(number).padStart(3, '0')}`;
-      if (!existsSync(chapterFile(id))) { log(`writing ${id}`); store(join(P.state, 'chapters', `${id}.json`), await writeChapter(b, rows as any, undefined, log)); }
-      s.active = { id, step: 'draw', round: 0, startedAt }; chapterId = id; save();
+      chapterId = id;
+      if (!existsSync(chapterFile(id)) || !existsSync(picksFile(id))) throw new Waiting(`no reviewed script for ${id}`);
+      s.active = { id, step: 'draw', round: 0, startedAt }; save();
     }
     if (what === 'new' || what === 'resume') {
       const a = s.active!, c = load<Chapter>(chapterFile(a.id));
@@ -195,19 +198,19 @@ async function tick(trigger: string): Promise<number> {
       for (const [i, [name, go]] of steps.entries()) if (a.step === name) {
         if (existsSync(stopFile)) throw new Working('stop requested');
         log(`${a.id}: ${name}`); await go(); delete a.note;
-        if (name === 'publish') s.lastPublishedAt ??= new Date().toISOString(), s.lastPublishedAt = new Date().toISOString();
+        if (name === 'publish') { s.lastPublishedAt = new Date().toISOString(); s.lastNumber = c.number; }
         a.step = steps[i + 1]?.[0] ?? 'done'; save();
       }
       outcome = 'published'; detail = `${a.id} ${a.postUri ?? ''}`.trim();
     }
   } catch (e) {
-    const a = s.active; outcome = e instanceof Blocked ? 'blocked' : e instanceof Working ? 'working' : 'failed'; detail = `${a?.step ?? 'write'}: ${(e as Error).message}`.slice(0, 500);
-    if (a) { a.note = detail; if (e instanceof Blocked && a.step === 'draw' && a.round < MAX_ROUNDS - 1) a.round++; save(); }
+    const a = s.active; outcome = e instanceof Blocked ? 'blocked' : e instanceof Working ? 'working' : e instanceof Waiting ? 'waiting' : 'failed'; detail = `${a && a.step !== 'done' ? a.step : 'script'}: ${(e as Error).message}`.slice(0, 500);
+    if (a && a.step !== 'done') { a.note = detail; if (e instanceof Blocked && a.step === 'draw' && a.round < MAX_ROUNDS - 1) a.round++; save(); }
   } finally { rmSync(lock, { force: true }); }
   const row = { id: `${startedAt}-${process.pid}`, trigger, started_at: startedAt, finished_at: new Date().toISOString(), outcome, chapter_id: chapterId, detail };
   log(`${outcome} ${detail}`); appendFileSync(join(P.state, 'runs.jsonl'), JSON.stringify(row) + '\n');
   // The public health page names the step that failed, not this host's error text.
-  const open = outcome === 'failed' || outcome === 'blocked' ? detail.split(':')[0]! : outcome === 'published' ? detail : '';
+  const open = outcome === 'failed' || outcome === 'blocked' ? detail.split(':')[0]! : outcome === 'published' || outcome === 'waiting' ? detail : '';
   await db.run(`INSERT INTO run (id, trigger, started_at, finished_at, outcome, chapter_id, detail) VALUES (${[row.id, trigger, startedAt, row.finished_at, outcome, chapterId, open].map(q).join(', ')}) ON CONFLICT DO NOTHING;`).catch((e) => { log(`run row not stored: ${e.message}`); });
   return outcome === 'failed' || outcome === 'blocked' ? 1 : 0;
 }
@@ -216,7 +219,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const cmd = process.argv[2], arg = process.argv[3];
   mkdirSync(P.state, { recursive: true });
   if (cmd === 'tick') process.exit(await tick(opt('--trigger', 'manual') === 'schedule' ? 'schedule' : 'manual'));
-  else if (cmd === 'stop') { writeFileSync(stopFile, `${arg ?? 'stopped by hand'}\n`); console.log('stopped: no tick will write, draw, publish or post until "start"'); }
+  else if (cmd === 'stop') { writeFileSync(stopFile, `${arg ?? 'stopped by hand'}\n`); console.log('stopped: no tick will draw, publish or post until "start"'); }
   else if (cmd === 'start') { rmSync(stopFile, { force: true }); console.log('started'); }
   else if (cmd === 'status') console.log(JSON.stringify({ stopped: existsSync(stopFile), ...(existsSync(stateFile) ? load<State>(stateFile) : emptyState()), lastRuns: existsSync(join(P.state, 'runs.jsonl')) ? readFileSync(join(P.state, 'runs.jsonl'), 'utf8').trim().split('\n').slice(-5).map((l) => JSON.parse(l)) : [] }, null, 1));
   else if (cmd === 'withdraw' && /^[a-z][a-z0-9-]{2,60}$/.test(arg ?? '')) {
