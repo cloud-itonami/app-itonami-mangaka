@@ -1,19 +1,24 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { panelJob } from '../src/comfy.mts';
-import { LAYOUTS } from '../src/layouts.mts';
 import { pageFindings, pictureFindings, scriptFindings } from '../src/quality.mts';
 import { checkedPages, decide, emptyState, findPost, manifestBytes, postText } from '../src/run.mts';
 import { rawCid, sha256 } from '../src/store.mts';
 import type { Bible, Chapter } from '../src/types.mts';
-import { columns, mayStart, planFor, shapePage, writeChapter } from '../src/writer.mts';
 
 const at = (p: string) => JSON.parse(readFileSync(new URL(`../series/${p}`, import.meta.url), 'utf8'));
 const b: Bible = at('bible.json'), one: Chapter = at('chapters/001.json'), copy = () => structuredClone(one);
 
+test('every chapter in stock passes the script check, and its picks name its own panels', () => {
+  for (const f of readdirSync(new URL('../series/chapters', import.meta.url)).filter((x) => /^\d{3}\.json$/.test(x))) {
+    const c: Chapter = at(`chapters/${f}`), keys = c.pages.flatMap((p, i) => p.panels.map((_, n) => `${i + 1}-${n + 1}`)), picks = new URL(`../series/chapters/${f.replace('.json', '.picks.json')}`, import.meta.url);
+    assert.deepEqual(scriptFindings(b, c), []); assert.equal(c.id, `${b.seriesId}-${f.slice(0, 3)}`);
+    if (existsSync(picks)) assert.deepEqual(Object.keys(JSON.parse(readFileSync(picks, 'utf8'))), keys);
+  }
+});
 test('chapter 1 passes the script check; the check refuses what must not be published', () => {
   assert.deepEqual(scriptFindings(b, one), []);
   const bad = (f: (c: Chapter) => void) => { const c = copy(); f(c); return scriptFindings(b, c).join(' '); };
@@ -40,11 +45,11 @@ test('the page check needs fonts, filled panels and balloons on the page', () =>
   assert.equal(pageFindings({ ...good, fonts: 1 }, 0, 1).length, 1); assert.equal(pageFindings({ ...good, panels: [{ i: 0, sd: 2 }] }, 0, 1).length, 1);
   assert.equal(pageFindings({ ...good, balloons: [{ ...good.balloons[0], x: -40 }] }, 0, 1).length, 1); assert.equal(pageFindings({ error: 'x' }, 0, 1).length, 1);
 });
-test('a tick is stopped by the switch, resumes unfinished work first and starts at most one chapter a day', () => {
+test('a tick is stopped by the switch, resumes unfinished work first and after the launch chapters starts one a week', () => {
   const now = Date.parse('2027-01-02T00:00:00Z'), s = emptyState(), active = { id: 'x', step: 'post' as const, round: 0, startedAt: '' };
   assert.equal(decide({ ...s, active }, true, now, 'schedule'), 'stopped'); assert.equal(decide({ ...s, active }, false, now, 'schedule'), 'resume');
-  assert.equal(decide({ active: { ...active, step: 'done' }, lastPublishedAt: '2027-01-01T20:00:00Z' }, false, now, 'schedule'), 'idle');
-  assert.equal(decide({ active: null, lastPublishedAt: '2027-01-01T00:59:00Z' }, false, now, 'schedule'), 'new');
+  const done = (lastPublishedAt: string, lastNumber: number) => decide({ active: { ...active, step: 'done' }, lastPublishedAt, lastNumber }, false, now, 'schedule');
+  assert.equal(done('2027-01-01T23:00:00Z', 2), 'new'); assert.equal(done('2027-01-01T20:00:00Z', 3), 'idle'); assert.equal(done('2026-12-26T00:59:00Z', 3), 'new');
 });
 test('an existing post is found on any page of the account, by its exact link', async () => {
   const url = 'https://mangaka.itonami.app/c/sanpun-okure-001', pages: any = { '': { records: [{ uri: 'a', value: { text: `x ${url}0` } }], cursor: '2' }, 2: { records: [{ uri: 'b', value: { text: `題\n${url}` } }] } };
@@ -68,15 +73,3 @@ test('the post names the chapter, says AI and fits', () => { const t = postText(
 test('drawing jobs are repeatable, and a new attempt has a new seed', () => {
   assert.deepEqual(panelJob(b, one, 1, 1, 0), panelJob(b, one, 1, 1, 0)); assert.notEqual(panelJob(b, one, 1, 1, 0).seed, panelJob(b, one, 1, 1, 1).seed);
 });
-test('six Murakumo slots stay free', () => { const r = (available: number) => ({ inference: { 'request-capacity': { available } } }); assert.deepEqual([mayStart(r(8)), mayStart(r(7)), mayStart(r(6)), mayStart(null)], [true, true, false, false]); });
-test('dialogue is broken into short columns that do not start with a mark', () => {
-  const t = columns('この傘は、三年前の夏に海で失くしたものなんだ！'); assert.ok(t.split('\n').every((l) => l.length <= 13 && !/^[、。!?]/.test(l)), t); assert.ok(!t.includes('！'));
-});
-test('a written chapter passes the same check, and a refused one is never returned', async () => {
-  const beats = planFor(2).slice(1).map((_, i) => `出来事${i}`); let n = 0;
-  const panel = (i: number) => ({ cast: i % 3 ? ['tsumugi'] : [], shot: `clock shop interior at night, view number ${n++}, lantern light`, balloons: [{ kind: 'speech', text: 'この傘、だれのだろう' }], sfx: i === 1 ? ['カチッ'] : [] });
-  const ask = (ok: boolean) => async (_s: string, u: string) => u.includes('"beats"') ? { title: '雨の日の傘', logline: '失くした傘が、三分のあいだに帰ってくる。', cover: 'holding an old umbrella', beats } : u.includes('"problems"') ? { ok, problems: ['筋が通らない'] } : { panels: Array.from({ length: 5 }, (_, i) => panel(i)) };
-  const c = await writeChapter(b, [one], ask(true)); assert.equal(c.id, 'sanpun-okure-002'); assert.deepEqual(scriptFindings(b, c), []);
-  await assert.rejects(writeChapter(b, [one], ask(false)), /no script passed/);
-});
-test('every planned layout exists and none follows itself', () => { for (let n = 1; n < 7; n++) for (const [i, l] of planFor(n).entries()) { assert.ok(LAYOUTS[l]); assert.notEqual(l, planFor(n)[i - 1]); } assert.equal(shapePage('open4', null, b).panels.length, 0); });

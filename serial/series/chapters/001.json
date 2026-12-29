@@ -165,7 +165,7 @@
      "cast": [
       "tsumugi"
      ],
-     "shot": "extreme close-up of eyes behind round glasses, determined, lighthouse reflected in lenses, wide",
+     "shot": "close-up of face, determined eyes, round glasses, looking at viewer, serious, slight smile, evening light, simple background",
      "balloons": [
       {
        "kind": "speech",
@@ -232,8 +232,8 @@
       {
        "text": "タッ タッ タッ",
        "at": [
-        0.24,
-        0.24
+        0.27,
+        0.82
        ],
        "size": 84,
        "rotate": -8
@@ -325,7 +325,7 @@
      "cast": [
       "tsumugi"
      ],
-     "shot": "close-up portrait, surprised, holding a small round pocket watch up to her own ear, one hand, listening, looking to the side, dark background",
+     "shot": "surprised, looking up, parted lips, face and shoulders, arms at sides, black background, quiet, portrait",
      "balloons": [
       {
        "kind": "speech",
@@ -440,7 +440,7 @@
      "cast": [
       "kai"
      ],
-     "shot": "arms spread wide, floating umbrellas, floating letters, floating hats and keys in the air around him, large gears behind, magical, smile, from front, wide shot",
+     "shot": "arms spread wide, smile, from front, upper body, many paper letters and envelopes floating in the air, floating umbrella, floating old keys, floating hat, wind, dark night room, magical, wide shot",
      "balloons": [
       {
        "kind": "speech",
@@ -462,7 +462,7 @@
      "balloons": [
       {
        "kind": "caption",
-       "text": "手紙。鍵。\n片方だけの靴",
+       "text": "手紙。鍵。\nおもちゃの船",
        "at": [
         0.86,
         0.26
@@ -511,7 +511,7 @@
    "panels": [
     {
      "cast": [],
-     "shot": "2girls, grandmother and granddaughter, old woman with grey hair in a bun smiling, small girl with short black hair and round glasses, sitting side by side at a workbench, looking at a pocket watch together, warm soft light, clock shop, memory",
+     "shot": "1girl, solo, elderly woman, grandmother, grey hair in a bun, wrinkles, round glasses, holding a pocket watch, gentle smile, sitting at a workbench, warm window light, memory, wide shot",
      "balloons": [
       {
        "kind": "caption",
@@ -636,7 +636,7 @@
     },
     {
      "cast": [],
-     "shot": "no humans, giant clock tower gears turning, interlocking cogwheels with teeth, dust falling, dramatic light from the side, wide shot",
+     "shot": "no humans, clock tower interior, row of large cogwheels with square teeth interlocking, mechanical, dust, side light, wide shot",
      "sfx": [
       {
        "text": "ゴゴゴゴ",
@@ -692,7 +692,7 @@
    "panels": [
     {
      "cast": [],
-     "shot": "no humans, scenery, white lighthouse at night, bright lamp, wide beam of light sweeping across the night sea, harbour town lights, starry sky, wide shot",
+     "shot": "no humans, scenery, white lighthouse tower on a cliff at night, glowing lantern room, long horizontal light beam across dark sky, sea, stars, village lights, wide shot",
      "fx": "flash",
      "sfx": [
       {
@@ -750,7 +750,7 @@
      "cast": [
       "gen"
      ],
-     "shot": "holding up a lantern, worried face, open mouth, relieved, at a doorway, night, upper body",
+     "shot": "holding a lantern, relieved smile, raised eyebrows, open mouth, soft light on face, sweat drop, night, doorway, upper body",
      "balloons": [
       {
        "kind": "speech",
@@ -787,8 +787,10 @@
      ]
     },
     {
-     "cast": [],
-     "shot": "no humans, two pocket watches side by side showing different times, close-up, wide",
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "looking down at an open pocket watch held in both hands near chest, gentle surprised smile, night, lamp light, upper body, from front, wide shot",
      "balloons": [
       {
        "kind": "speech",

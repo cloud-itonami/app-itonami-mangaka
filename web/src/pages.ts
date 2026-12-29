@@ -35,7 +35,7 @@ export function readerPage(c: ChapterRow, prev: ChapterRow | null, next: Chapter
 
 export const creditsPage = () => shell({ title: '制作に使ったもの | Mangaka', description: '画像モデルと書体のライセンス', cls: 'text', body: `<main><p><a href="/">Mangaka</a></p><h1>制作に使ったもの</h1><p>${AI_NOTICE} 特定の作家や既存の作品をまねる指示は使いません。</p>
 <h2>画像モデル</h2><p>Animagine XL 4.0（Cagliostro Research Lab）。CreativeML Open RAIL++-M ライセンス。商用を含む利用と、出力の公開が認められています。</p>
-<h2>文章</h2><p>第1話の脚本は Claude、以降の脚本は Qwen4-35B-A3B が書き、決まった検査を通します。</p>
+<h2>文章</h2><p>脚本は Claude が書き、決まった検査を通します。</p>
 <h2>書体</h2><ul><li>しっぽりアンチック B1（せりふ）</li><li>デラゴシック One（叫び、題字）</li><li>レゲエ One（効果音）</li><li>ZEN 角ゴシック NEW（ナレーション）</li></ul><p>いずれも SIL Open Font License 1.1。画像への使用と公開が認められています。</p>
 <h2>記録</h2><p>各話の内容ハッシュは、開発用のローカルチェーン（Anvil、chainId 31337）に記録し、読み戻して照合します。公開チェーンや本番の L1 ではありません。</p>
 <h2>訂正・苦情</h2><p><a href="https://github.com/cloud-itonami/app-itonami-mangaka/issues">GitHub の窓口</a>へお寄せください。</p></main>` });
