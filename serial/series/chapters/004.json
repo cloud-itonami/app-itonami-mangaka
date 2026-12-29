@@ -1,0 +1,829 @@
+{
+ "id": "sanpun-okure-004",
+ "number": 4,
+ "title": "鳴らないオルゴール",
+ "logline": "音の出ないオルゴールが流れついた。こわれていないのに鳴らない、そのわけをつむぎがさがす。",
+ "pages": [
+  {
+   "layout": "splash",
+   "title": true,
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "sitting on stone steps at night, holding a small wooden music box on her lap, soft smile, looking at viewer, stars, wind, full body"
+    }
+   ]
+  },
+  {
+   "layout": "open4",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, scenery, harbour town on a hill at dusk, white lighthouse, calm sea, first stars, clouds, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "風のない夕方",
+       "at": [
+        0.9,
+        0.24
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "sitting at a workbench, repairing a clock with a small screwdriver, side view, clock shop interior, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "よし、\nこれでおしまい",
+       "at": [
+        0.2,
+        0.2
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "カチ カチ",
+       "at": [
+        0.8,
+        0.8
+       ],
+       "size": 50,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "humming, eyes closed, cheerful, upper body, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ふん ふふーん♪",
+       "at": [
+        0.24,
+        0.24
+       ],
+       "tail": [
+        0.45,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "curious, looking at viewer, slight smile, close-up of face, clock shop interior",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "源さん、\nそれ何の歌?",
+       "at": [
+        0.14,
+        0.4
+       ],
+       "tail": [
+        0.36,
+        0.5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "talk4",
+   "panels": [
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "scratching his head, embarrassed smile, upper body, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "さあなあ。\n続きが\n出てこないんだ",
+       "at": [
+        0.8,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "tilting head, thinking, hand on chin, upper body, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "歌の、\n続き……",
+       "at": [
+        0.22,
+        0.22
+       ],
+       "tail": [
+        0.45,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "old man with white beard, looking up, nostalgic, gentle eyes, portrait, face, from side, evening light, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "子どものころ、\n毎晩きいた\n歌なのになあ",
+       "at": [
+        0.1,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "running, looking ahead, determined smile, dynamic angle, hair flowing, night street, from side",
+     "fx": "speed",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "いってきます!",
+       "at": [
+        0.87,
+        0.34
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ダダッ",
+       "at": [
+        0.2,
+        0.8
+       ],
+       "size": 140,
+       "rotate": -12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "tall4",
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "standing, holding a small wooden box in both hands, looking at viewer, light smile, night sky, full body, from front",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "今日の\n忘れものは、\nこれ",
+       "at": [
+        0.8,
+        0.13
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, small wooden music box, open lid, metal cylinder, still life, simple dark background",
+     "sfx": [
+      {
+       "text": "コトン",
+       "at": [
+        0.5,
+        0.78
+       ],
+       "size": 66,
+       "rotate": -6
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "happy, eyes sparkling, portrait, face, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "オルゴール!",
+       "at": [
+        0.24,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.5
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, scenery, night sea, still waves, full moon, stars, clouds, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "時間のとまった海",
+       "at": [
+        0.92,
+        0.34
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "シン……",
+       "at": [
+        0.22,
+        0.5
+       ],
+       "size": 92,
+       "rotate": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "beats4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "looking down at a small wooden box in her hands, focused, upper body, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ねじを\n巻いてみるね",
+       "at": [
+        0.87,
+        0.32
+       ],
+       "tail": [
+        0.64,
+        0.42
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ギリ ギリ",
+       "at": [
+        0.2,
+        0.76
+       ],
+       "size": 70,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "looking to the side, listening, hand behind ear, upper body, dark background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……",
+       "at": [
+        0.82,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "surprised, blinking, portrait, face, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "鳴らない",
+       "at": [
+        0.18,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "light smile, head tilt, one hand raised palm up, looking at viewer, upper body, from front, night sky, stars",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "こわれてるんじゃ\nない?",
+       "at": [
+        0.87,
+        0.34
+       ],
+       "tail": [
+        0.64,
+        0.44
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "run4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding a small screwdriver in one hand, confident smile, looking at viewer, upper body, from front, simple background",
+     "fx": "focus",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "それは\n見てから言う!",
+       "at": [
+        0.84,
+        0.3
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, inside of a music box, metal comb and cylinder with small pins, mechanical, close-up, vertical",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "櫛も、筒も、\n折れていない",
+       "at": [
+        0.78,
+        0.13
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "concentrating, sweatdrop, looking down, closed mouth, upper body, dark background",
+     "balloons": [
+      {
+       "kind": "think",
+       "text": "どこも\n悪くない",
+       "at": [
+        0.24,
+        0.24
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "leaning forward, curious, looking down, upper body, dark background, scarf",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "あと二分",
+       "at": [
+        0.17,
+        0.24
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "hero3",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding a tiny folded paper between her fingers, surprised, lamp light from below, upper body, from front, night",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "紙が、\nはさんである",
+       "at": [
+        0.86,
+        0.2
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, small folded paper, old, still life on a wooden desk, moonlight, close-up",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "「おやすみ。\n続きは、また明日」",
+       "at": [
+        0.76,
+        0.24
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "surprised, wide eyes, close-up of face, dark simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "だれかが、\nわざと止めた?",
+       "at": [
+        0.22,
+        0.24
+       ],
+       "tail": [
+        0.42,
+        0.5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "memory4",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "1boy, solo, small child in bed, blanket, sleeping, music box on a bedside table, candle light, night, memory, soft light, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "眠るまで、\n毎晩きいた",
+       "at": [
+        0.9,
+        0.3
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "realization, gentle smile, looking up, portrait, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "源さんの\n歌だ",
+       "at": [
+        0.2,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, open wooden jewelry box with metal gears inside, small brass machine, sparkles, close-up, dark background",
+     "sfx": [
+      {
+       "text": "ポロン",
+       "at": [
+        0.45,
+        0.72
+       ],
+       "size": 82,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "singing softly, eyes closed, hand on chest, wind, hair flowing, stars, upper body, from front",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "続き、\n見つけたよ",
+       "at": [
+        0.86,
+        0.38
+       ],
+       "tail": [
+        0.64,
+        0.48
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ポロン ポロン",
+       "at": [
+        0.24,
+        0.86
+       ],
+       "size": 70,
+       "rotate": -8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "rapid5",
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "eyes closed, listening, gentle smile, upper body, night sky, scarf",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "いい歌だね",
+       "at": [
+        0.78,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, night sky full of stars, shooting star, sea horizon, sparkles, scenery",
+     "sfx": [
+      {
+       "text": "ポロロン",
+       "at": [
+        0.5,
+        0.4
+       ],
+       "size": 64,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, clock tower interior, large cogwheels with square teeth interlocking, mechanical, side light, wide shot",
+     "sfx": [
+      {
+       "text": "ゴゴゴゴ",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "size": 120,
+       "rotate": -4
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "waving one hand, smile, wind, scarf blowing, upper body, light from behind",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "また明日",
+       "at": [
+        0.77,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, large round clock face with roman numerals, metal hands, close-up",
+     "fx": "focus",
+     "sfx": [
+      {
+       "text": "カチッ",
+       "at": [
+        0.45,
+        0.7
+       ],
+       "size": 120,
+       "rotate": -10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "light3",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, scenery, white lighthouse tower on a cliff at night, glowing lantern room, long horizontal light beam across dark sky, sea, stars, wide shot",
+     "fx": "flash",
+     "sfx": [
+      {
+       "text": "カッ",
+       "at": [
+        0.8,
+        0.26
+       ],
+       "size": 190,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding a small wooden box to her chest, soft smile, looking to the side, night, wind, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "急いで\n帰らなきゃ",
+       "at": [
+        0.88,
+        0.36
+       ],
+       "tail": [
+        0.66,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, iron balcony railing, calm night sea beyond, starry sky, quiet",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "きこえた気がした、\n小さな鼻歌",
+       "at": [
+        0.12,
+        0.42
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "close4",
+   "panels": [
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "surprised, wide eyes, looking down, upper body, from front, lamp light",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "この音……",
+       "at": [
+        0.18,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ポロン",
+       "at": [
+        0.8,
+        0.8
+       ],
+       "size": 56,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "big smile, closed eyes, portrait, face, from front, simple background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "続き、\nあったよ",
+       "at": [
+        0.22,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "tears in eyes, gentle smile, eyes closed, close-up of face, warm light",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ああ……\nそうだった。\nこう続くんだ",
+       "at": [
+        0.88,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, scenery, lit window of a small shop at night, stars, white lighthouse with bright lamp in the distance, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "その夜、町は\nすこし早く眠った",
+       "at": [
+        0.88,
+        0.26
+       ]
+      }
+     ]
+    }
+   ],
+   "end": true
+  }
+ ]
+}
