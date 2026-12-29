@@ -1,0 +1,34 @@
+{
+  "seriesId": "sanpun-okure",
+  "title": "三分おくれの灯台",
+  "logline": "毎晩きっかり三分おくれて灯る灯台。止まった三分のすきまに、町の失くしものが帰ってくる。",
+  "world": "海辺の坂の町・澪ヶ浦。灯台は日の入りから三分おくれて灯る。その三分のあいだ、町の時間は止まり、動けるのは時計屋見習いのつむぎと、三分の番人カイだけ。灯台の時計室には、町の人が失くしたものが漂っている。",
+  "rules": [
+    "各話で失くしものは一つ。持ち主の小さな事情が、三分のあいだに少しだけほどける。",
+    "三分が終わると灯台が灯り、カイは消える。",
+    "悪人は出さない。暴力、恋愛の描写、実在の人物・場所・作品への言及は使わない。",
+    "最後のページは、次の夜につながる静かな一言で終える。"
+  ],
+  "characters": [
+    {
+      "id": "tsumugi",
+      "name": "鳴海つむぎ",
+      "about": "十四歳。時計屋の見習い。負けずぎらいで、直せないものがあると走りだす。",
+      "tags": "1girl, solo focus, young teenage girl, short black hair, bob cut, white hairclip, round glasses, freckles, white collared shirt, dark apron, tool belt, long trousers"
+    },
+    {
+      "id": "kai",
+      "name": "カイ",
+      "about": "三分の番人。見た目は十四歳くらい。軽口だが、さみしがり。",
+      "tags": "1boy, solo, teenage boy, messy white hair, light grey eyes, black and white striped scarf, black double-breasted coat, high collar, buttons"
+    },
+    {
+      "id": "gen",
+      "name": "源さん",
+      "about": "となりの船具屋のおじいさん。つむぎを孫のように見守る。",
+      "tags": "1boy, solo, elderly man, grandfather, light skin, thick white beard, white bushy eyebrows, flat cap, dark knit sweater, kind face, gentle eyes, smile"
+    }
+  ],
+  "style": "monochrome, greyscale, manga, ink lineart, clean lines, screentone, high contrast, white background tones, safe, masterpiece, high score, great score, absurdres",
+  "negative": "lowres, bad anatomy, bad hands, extra digits, missing fingers, extra arms, deformed, text, english text, japanese text, letters, sound effects, speech bubble, thought bubble, error, watermark, signature, username, logo, artist name, colored, blurry, worst quality, low quality, low score, bad score, jpeg artifacts, nsfw, suggestive, cleavage, bare shoulders, multiple views, comic, 4koma, panel border, border, frame, weapon, smoking"
+}
