@@ -12,6 +12,6 @@
   "preview_urls": false,
   "routes": [{ "pattern": "mangaka.itonami.app/*", "zone_name": "itonami.app" }],
   "d1_databases": [{ "binding": "DB", "database_name": "itonami-mangaka", "database_id": "cf1b0b09-c780-49e9-8c76-7d6d7c3c4785" }],
-  "vars": { "AOZORA_PROFILE": "", "SOURCE_COMMIT": "unknown" },
+  "vars": { "AOZORA_PROFILE": "https://aozora.app/profile/mangaka.pds.yataverse.com", "SOURCE_COMMIT": "unknown" },
   "observability": { "enabled": false }
 }

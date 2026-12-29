@@ -31,6 +31,14 @@ test('a withdrawn chapter and its pictures are gone', async () => {
 test('pictures are served only for pages of a published chapter', async () => {
   assert.equal((await get('/p/sanpun-okure-001/9.webp', env([row(1)]))).status, 404); assert.equal((await get('/p/x/1.webp', env([row(1)]))).status, 404);
 });
+test('a picture is fetched the way Workers allow, and an upstream redirect is refused', async () => {
+  const real = globalThis.fetch, seen: any[] = [], up = (r: Response) => { globalThis.fetch = (async (_u: any, o: any) => { seen.push(o?.redirect); return r; }) as any; };
+  try {
+    up(new Response('picture')); const ok = await get('/p/sanpun-okure-001/1.webp', env([row(1)])); assert.equal(ok.status, 200); assert.equal(ok.headers.get('content-type'), 'image/webp');
+    up(new Response(null, { status: 302, headers: { location: 'https://example.com/' } })); assert.equal((await get('/p/sanpun-okure-001/1.webp', env([row(1)]))).status, 502);
+  } finally { globalThis.fetch = real; }
+  assert.ok(seen.length === 2 && seen.every((x) => x === undefined || x === 'follow' || x === 'manual'));
+});
 test('writes are refused', async () => { assert.equal((await get('/', env([]), { method: 'POST' })).status, 405); });
 test('health tells stopped, failing and stale apart', () => {
   const now = Date.parse('2026-12-29T12:00:00Z'), run = (outcome: string, h: number) => [{ outcome, started_at: new Date(now - h * 3.6e6).toISOString() }];

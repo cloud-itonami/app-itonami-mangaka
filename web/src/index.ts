@@ -39,7 +39,8 @@ async function image(env: Env, id: string, n: number, ctx: any, req: Request): P
   const cache = (globalThis as any).caches?.default, key = new Request(`${new URL(req.url).origin}/_cid/${cid}`);
   const hit = await cache?.match(key);
   if (hit) return hit;
-  const up = await fetch(YATAVERSE + cid, { redirect: 'error' });
+  // Workers accept only "follow" and "manual"; a redirect is then not ok and is refused below.
+  const up = await fetch(YATAVERSE + cid, { redirect: 'manual' });
   if (!up.ok) return json({ error: 'picture-unavailable' }, 502, 'no-store');
   const bytes = await up.arrayBuffer();
   const res = new Response(bytes, { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=3600', etag: `"${cid}"`, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });
