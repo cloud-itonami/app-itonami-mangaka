@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { panelJob } from '../src/comfy.mts';
 import { pageFindings, pictureFindings, scriptFindings } from '../src/quality.mts';
-import { checkedPages, decide, emptyState, findPost, manifestBytes, postText } from '../src/run.mts';
-import { rawCid, sha256 } from '../src/store.mts';
+import { checkedPages, decide, emptyState, findPost, manifestBytes, postText, runRows } from '../src/run.mts';
+import { d1, rawCid, sha256 } from '../src/store.mts';
 import type { Bible, Chapter } from '../src/types.mts';
 
 const at = (p: string) => JSON.parse(readFileSync(new URL(`../series/${p}`, import.meta.url), 'utf8'));
@@ -80,4 +80,16 @@ test('the hashed manifest is the same every time and says how the work was made'
 test('the post names the chapter, says AI and fits', () => { const t = postText(b, one); assert.match(t, /AI が生成/); assert.ok(t.endsWith('/c/sanpun-okure-001')); assert.ok([...t].length <= 300); });
 test('drawing jobs are repeatable, and a new attempt has a new seed', () => {
   assert.deepEqual(panelJob(b, one, 1, 1, 0), panelJob(b, one, 1, 1, 0)); assert.notEqual(panelJob(b, one, 1, 1, 0).seed, panelJob(b, one, 1, 1, 1).seed);
+});
+
+test('a database call that hangs is tried once more, and a second hang is named', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mk-d1-')), tool = join(dir, 'wrangler'), seen = join(dir, 'seen');
+  const fake = (hangs: number) => { writeFileSync(seen, ''); writeFileSync(tool, `#!/bin/sh\necho x >> '${seen}'\n[ $(wc -l < '${seen}') -le ${hangs} ] && exec sleep 60\necho 'note [{"results":[{"n":1}]}]' | cut -c6-\n`, { mode: 0o755 }); };
+  fake(1); assert.deepEqual(await d1(tool, 'x', 4000).run('SELECT 1'), [{ n: 1 }]);
+  fake(9); await assert.rejects(d1(tool, 'x', 500).run('SELECT 1'), /D1: no answer in 0.5 s/);
+});
+
+test('run rows are sent together and keep error text on this host', () => {
+  const r = { trigger: 'schedule', started_at: 'a', finished_at: 'b', chapter_id: null }, sql = runRows([{ ...r, id: '1', outcome: 'failed', detail: 'script: /Users/x/secret path' }, { ...r, id: '2', outcome: 'waiting', detail: "it's" }]);
+  assert.match(sql, /VALUES \('1', .*'script'\), \('2', .*'it''s'\) ON CONFLICT DO NOTHING;$/); assert.ok(!sql.includes('/Users'));
 });

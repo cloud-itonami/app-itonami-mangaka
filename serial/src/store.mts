@@ -41,14 +41,17 @@ export async function putBytes(bytes: Uint8Array): Promise<string> {
 
 export const q = (v: string | number | null) => (v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${v.replaceAll("'", "''")}'`);
 export interface Db { run(sql: string): Promise<any[]> }
-/** D1 through Wrangler and this host's Cloudflare sign-in. */
-export function d1(wrangler: string, config: string): Db {
+/** D1 through Wrangler and this host's Cloudflare sign-in. Starting Wrangler alone can take minutes on a busy host. */
+export function d1(wrangler: string, config: string, timeout = 300_000): Db {
   return { run: async (sql) => {
     const dir = mkdtempSync(join(tmpdir(), 'mangaka-sql-')), file = join(dir, 'q.sql');
     try {
       // --file reports only counts, so reads go through --command.
       const read = /^\s*select/i.test(sql); writeFileSync(file, sql);
-      const out = await new Promise<string>((ok, no) => execFile(wrangler, ['d1', 'execute', 'itonami-mangaka', '--remote', '--config', config, '--json', '-y', ...(read ? ['--command', sql] : ['--file', file])], { timeout: 90_000, maxBuffer: 1 << 24 }, (e, so, se) => (e ? no(new Error(`D1: ${(se || so || e.message).slice(-300)}`)) : ok(so))));
+      const args = ['d1', 'execute', 'itonami-mangaka', '--remote', '--config', config, '--json', '-y', ...(read ? ['--command', sql] : ['--file', file])];
+      const once = () => new Promise<string>((ok, no) => execFile(wrangler, args, { timeout, maxBuffer: 1 << 24 }, (e, so, se) => (e ? no(new Error(`D1: ${e.killed ? `no answer in ${timeout / 1000} s` : (se || so || e.message).slice(-300)}`)) : ok(so))));
+      // Every statement of the runner can be repeated without a second effect.
+      const out = await once().catch(once);
       return JSON.parse(out.slice(out.indexOf('[')))[0]?.results ?? [];
     } finally { rmSync(dir, { recursive: true, force: true }); }
   } };
