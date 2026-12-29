@@ -11,6 +11,11 @@
 - 公開 reader: `mangaka.itonami.cloud`（Worker。D1 の work 行 + R2 のページ画像）
 - 原稿スタジオ: `app.itonami.cloud/mangaka/`（静的資産のみ。書き込みをしない）
 
+## 連載（Itonami Mangaka）
+
+`serial/` が一話ずつ漫画を作り、`web/` が https://mangaka.itonami.app/ で公開する。絵も文章も AI が作る。
+手順、止め方、復旧は [`serial/README.md`](serial/README.md) にある。
+
 ## 最近接 repo との境界
 
 | repo | 境界 |

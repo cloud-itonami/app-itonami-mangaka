@@ -1,0 +1,17 @@
+// mangaka.itonami.app — public reader of the Itonami Mangaka serials (AWAI-4783).
+// Read-only Worker: chapter rows in D1, page pictures from yataverse.com (content-addressed). No R2, no Durable
+// Objects, no secrets. The route is more specific than the *.itonami.app name plane, so no DNS record changes.
+// Deploy from merged main:  npx wrangler deploy --config web/wrangler.jsonc --var SOURCE_COMMIT:<commit>
+// Rollback:                 npx wrangler rollback --name itonami-mangaka   (or remove the route: the name plane answers again)
+{
+  "name": "itonami-mangaka",
+  "account_id": "4da88288dc30d9ee257f319d3c33ecf0",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mangaka.itonami.app/*", "zone_name": "itonami.app" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "itonami-mangaka", "database_id": "cf1b0b09-c780-49e9-8c76-7d6d7c3c4785" }],
+  "vars": { "AOZORA_PROFILE": "", "SOURCE_COMMIT": "unknown" },
+  "observability": { "enabled": false }
+}

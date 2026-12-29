@@ -17,6 +17,17 @@
       ]
     },
     {
+      "id": "serial",
+      "install": [],
+      "steps": [
+        {
+          "id": "serial-and-reader-tests",
+          "run": "node --test serial/test/*.test.mts web/test/*.test.mts",
+          "timeoutSec": 300
+        }
+      ]
+    },
+    {
       "id": "apk",
       "tier": "main",
       "workdir": "app",
