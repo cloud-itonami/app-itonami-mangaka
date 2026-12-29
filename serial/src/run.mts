@@ -57,7 +57,7 @@ const stopFile = join(P.state, 'STOP'), stateFile = join(P.state, 'state.json');
 const load = <T,>(f: string): T => JSON.parse(readFileSync(f, 'utf8'));
 const store = (f: string, v: unknown) => { writeFileSync(`${f}.part`, JSON.stringify(v, null, 1)); renameSync(`${f}.part`, f); };
 const log = (s: string) => console.log(`${new Date().toISOString()} ${s}`);
-const run = (cmd: string, args: string[], timeout = 120_000, cwd?: string) => new Promise<string>((ok, no) => execFile(cmd, args, { timeout, cwd, maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(Object.assign(new Error(`${cmd.split('/').pop()} ${args[0]?.split('/').pop()}: ${(err || out || e.message).replace(/Pseudo-terminal.*\n/, '').slice(-400)}`), { code: (e as any).code })) : ok(out))));
+const run = (cmd: string, args: string[], timeout = 300_000, cwd?: string) => new Promise<string>((ok, no) => execFile(cmd, args, { timeout, cwd, maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(Object.assign(new Error(`${cmd.split('/').pop()} ${args[0]?.split('/').pop()}: ${e.killed ? `no answer in ${timeout / 1000} s. ` : ''}${(err || out || e.message).replace(/Pseudo-terminal.*\n/, '').slice(-400)}`), { code: (e as any).code })) : ok(out))));
 const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20'];
 const ssh = (cmd: string, timeout?: number) => run('ssh', [...SSH, GAD, cmd], timeout);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -156,7 +156,7 @@ async function post(a: Active, b: Bible, c: Chapter, s: State, save: () => void)
   if (verdict.decision !== 'agent-autonomous-execute') throw new Blocked(`rule 31: ${verdict.reasons.join('; ')}`);
   a.posting = new Date().toISOString(); save();
   // A lost answer is settled by looking at the account again, never by posting again blindly.
-  const sent = await run(process.execPath, [join(P.pds, 'scripts/pds-bot-post.mts'), 'post', '--bot', 'mangaka', '--text', text], 120_000).then((o) => JSON.parse(o).uri as string, (e) => e as Error);
+  const sent = await run(process.execPath, [join(P.pds, 'scripts/pds-bot-post.mts'), 'post', '--bot', 'mangaka', '--text', text], 300_000).then((o) => JSON.parse(o).uri as string, (e) => e as Error);
   await sleep(3000);
   const uri = await findPost(url, listPosts);
   if (!uri) throw sent instanceof Error ? sent : new Error('the post is not on the account');
@@ -165,8 +165,8 @@ async function post(a: Active, b: Bible, c: Chapter, s: State, save: () => void)
 
 async function record(a: Active, c: Chapter, db: Db) {
   const args = (verb: string) => [join(P.l1, 'scripts/record-content-digest.mts'), verb, '--state-dir', join(P.state, 'l1'), '--subject', c.id, '--sha256', a.sha256!];
-  await run(process.execPath, [...args('record'), '--cid', rawCid(readFileSync(join(P.state, 'chapters', a.id, 'manifest.json')))], 180_000);
-  const v = JSON.parse(await run(process.execPath, args('verify'), 180_000));
+  await run(process.execPath, [...args('record'), '--cid', rawCid(readFileSync(join(P.state, 'chapters', a.id, 'manifest.json')))], 300_000);
+  const v = JSON.parse(await run(process.execPath, args('verify'), 300_000));
   if (v.readBack?.matches !== true || v.environment !== 'local-anvil-rehearsal') throw new Error('the chain record does not match the chapter');
   const rec = { environment: v.environment, chainId: v.chainId, contract: v.contractAddress, opHash: v.record.opHash, txHash: v.record.txHash, readBackMatches: true, recordedAt: v.record.recordedAt };
   await db.run(`UPDATE chapter SET record_json=${q(JSON.stringify(rec))} WHERE id=${q(c.id)} AND content_sha256=${q(a.sha256!)};`);
