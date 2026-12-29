@@ -1,0 +1,795 @@
+{
+ "id": "sanpun-okure-002",
+ "number": 2,
+ "title": "忘れものの傘",
+ "logline": "雨の夕暮れ。傘をささない源さんのために、つむぎは三分のすきまで一本の傘をさがす。",
+ "pages": [
+  {
+   "layout": "splash",
+   "title": true,
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "standing under a large open umbrella in the rain, smile, looking at viewer, stone steps, puddles, one single white lighthouse far in the background, rain, from below, full body"
+    }
+   ]
+  },
+  {
+   "layout": "open4",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, scenery, small harbour town on a hill in heavy rain, single white lighthouse, dark clouds, sea, evening, wide shot",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "雨の日も、\n灯台は三分おくれる",
+       "at": [
+        0.9,
+        0.27
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "standing beside a shop window, looking outside at rain, side view, clock shop interior, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "よく降るなあ",
+       "at": [
+        0.2,
+        0.2
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ザァァ",
+       "at": [
+        0.82,
+        0.8
+       ],
+       "size": 60,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "standing in the rain without umbrella, wet clothes, cheerful, street, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "つむぎちゃん、\n店じまいかい",
+       "at": [
+        0.24,
+        0.22
+       ],
+       "tail": [
+        0.45,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "surprised, open mouth, leaning forward, holding a towel, doorway, close-up",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "源さん、\nまた傘なし!?",
+       "at": [
+        0.14,
+        0.4
+       ],
+       "tail": [
+        0.36,
+        0.5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "talk4",
+   "panels": [
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "wiping his face with a towel, gentle smile, shop interior, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "一本きりの傘を、\n昔なくしてな",
+       "at": [
+        0.8,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "tilting head, puzzled, hand on chin, plain white background, simple background, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "新しいの、\n買わないの?",
+       "at": [
+        0.22,
+        0.22
+       ],
+       "tail": [
+        0.45,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "looking out of a window at the rain, side view, nostalgic, quiet, wide",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "ばあさんが\n選んでくれた\n傘だからなあ",
+       "at": [
+        0.1,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "running out of a door into the rain, determined, dynamic angle, hair flowing, from side",
+     "fx": "speed",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "さがしてくる!",
+       "at": [
+        0.87,
+        0.34
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "ダッ",
+       "at": [
+        0.2,
+        0.8
+       ],
+       "size": 150,
+       "rotate": -12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "run4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "running up outdoor stone stairs in heavy rain, splashing puddles, side view, dynamic angle, wet hair",
+     "fx": "speed",
+     "sfx": [
+      {
+       "text": "バシャ バシャ",
+       "at": [
+        0.24,
+        0.82
+       ],
+       "size": 84,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, towering lighthouse at night in the rain, extreme low angle, dark unlit lamp, stormy clouds, imposing",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "十七時四十一分",
+       "at": [
+        0.8,
+        0.13
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, spiral stone staircase inside a tower, wet footprints, lantern light",
+     "sfx": [
+      {
+       "text": "カン カン",
+       "at": [
+        0.36,
+        0.74
+       ],
+       "size": 70,
+       "rotate": -6
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "looking up, out of breath, wet hair, hand on railing, spiral staircase, upper body",
+     "balloons": [
+      {
+       "kind": "think",
+       "text": "まにあって……!",
+       "at": [
+        0.2,
+        0.24
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "tall4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "standing in a round tower room, raising one hand toward water drops floating in the air, wonder, large window, full body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "雨つぶが、\n止まってる",
+       "at": [
+        0.8,
+        0.13
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, water drops frozen in mid-air, reflections, black background, close-up",
+     "sfx": [
+      {
+       "text": "シン……",
+       "at": [
+        0.5,
+        0.76
+       ],
+       "size": 66,
+       "rotate": -6
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "waving one hand, light smile, night, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "また\n来たんだ",
+       "at": [
+        0.22,
+        0.24
+       ],
+       "tail": [
+        0.45,
+        0.5
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, many open umbrellas floating high in the air, umbrella, day sky, large clouds, scenery, wide shot, from below",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "雨も、雲も、\n息をとめた",
+       "at": [
+        0.92,
+        0.32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "hero3",
+   "panels": [
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "holding an open umbrella over his shoulder, sitting, looking at viewer, playful smile, floating umbrellas, many open umbrellas falling around, night sky, full body, from front",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "雨の日は、\nにぎやかでね",
+       "at": [
+        0.86,
+        0.2
+       ],
+       "tail": [
+        0.62,
+        0.36
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "surprised, wide open eyes, open mouth, both hands raised, plain white background, simple background, upper body",
+     "fx": "focus",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "ぜんぶ、傘!",
+       "at": [
+        0.78,
+        0.22
+       ],
+       "tail": [
+        0.58,
+        0.45
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "shrugging, closed eyes, smile, upper body, simple dark background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "みんな、傘は\nすぐ忘れるから",
+       "at": [
+        0.22,
+        0.24
+       ],
+       "tail": [
+        0.42,
+        0.5
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "beats4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "looking up, serious, hand on chin, thinking, upper body, from front, simple white background, falling umbrellas far behind",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "この中に、\n源さんの傘が\nあるはず",
+       "at": [
+        0.87,
+        0.36
+       ],
+       "tail": [
+        0.64,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "leaning forward, curious, head tilt, upper body, dark background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "どんな傘?",
+       "at": [
+        0.82,
+        0.22
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "sweatdrop, embarrassed, awkward smile, looking to the side, face, portrait, plain white background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……\n聞いてない",
+       "at": [
+        0.18,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "laughing, eyes closed, open mouth, close-up, scarf, dark background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "持ち手を見てごらん。\nなくした人の\nくせが残るよ",
+       "at": [
+        0.87,
+        0.4
+       ],
+       "tail": [
+        0.64,
+        0.46
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "memory4",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "elderly couple, 1boy, 1girl, old man with white beard and old woman with grey hair bun, walking together under one umbrella, from behind, rain, street, memory, soft light",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "ひとつの傘で、\n帰った日",
+       "at": [
+        0.9,
+        0.3
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, still life, curved wooden umbrella handle wrapped with thin rope, close-up",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "綱を巻いた\n持ち手",
+       "at": [
+        0.84,
+        0.2
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "excited, bright eyes, open mouth smile, looking at viewer, portrait, face, from front, plain background",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "船具屋の\n結びかた!",
+       "at": [
+        0.22,
+        0.2
+       ],
+       "tail": [
+        0.44,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "reaching up with one hand toward viewer, jumping, determined smile, floating umbrellas, dynamic angle, from above",
+     "fx": "focus",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "見つけた!",
+       "at": [
+        0.86,
+        0.4
+       ],
+       "tail": [
+        0.64,
+        0.5
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "text": "パシッ",
+       "at": [
+        0.16,
+        0.36
+       ],
+       "size": 120,
+       "rotate": -10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "rapid5",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, umbrella, one open black umbrella lying on a wooden floor, still life, lamp light, simple background",
+     "sfx": [
+      {
+       "text": "ポキ…",
+       "at": [
+        0.76,
+        0.2
+       ],
+       "size": 62,
+       "rotate": 8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "concentrating, looking down, closed mouth, sweatdrop, upper body, from front, dark simple background, lamp light",
+     "balloons": [
+      {
+       "kind": "think",
+       "text": "骨が一本、\n折れてる",
+       "at": [
+        0.27,
+        0.2
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, clock tower interior, large cogwheels with square teeth interlocking, mechanical, dust, light from the side, wide shot",
+     "sfx": [
+      {
+       "text": "ゴゴゴゴ",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "size": 120,
+       "rotate": -4
+      }
+     ]
+    },
+    {
+     "cast": [
+      "kai"
+     ],
+     "shot": "shouting, looking to the side, scarf blowing in the wind, upper body, night",
+     "balloons": [
+      {
+       "kind": "shout",
+       "text": "あと十秒!",
+       "at": [
+        0.77,
+        0.2
+       ],
+       "tail": [
+        0.56,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, large round clock face with roman numerals, metal hands, close-up, from below",
+     "fx": "focus",
+     "sfx": [
+      {
+       "text": "カチッ",
+       "at": [
+        0.45,
+        0.7
+       ],
+       "size": 120,
+       "rotate": -10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "light3",
+   "panels": [
+    {
+     "cast": [],
+     "shot": "no humans, scenery, white lighthouse tower on a cliff at night, glowing lantern room, long horizontal light beam across dark sky, rain, sea, wide shot",
+     "fx": "flash",
+     "sfx": [
+      {
+       "text": "カッ",
+       "at": [
+        0.8,
+        0.26
+       ],
+       "size": 190,
+       "rotate": -8
+      }
+     ]
+    },
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding an open umbrella above her head, happy smile, rain, night, upper body, from front",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "なおったよ!\nほら、カイ!",
+       "at": [
+        0.88,
+        0.36
+       ],
+       "tail": [
+        0.66,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "no humans, wet iron balcony railing at night, rain, puddle on stone floor, light reflections, quiet",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "……またね",
+       "at": [
+        0.1,
+        0.42
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "close4",
+   "panels": [
+    {
+     "cast": [
+      "tsumugi"
+     ],
+     "shot": "holding out a closed umbrella with both hands toward viewer, smile, shop doorway, evening, upper body",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "はい、\n忘れもの",
+       "at": [
+        0.18,
+        0.22
+       ],
+       "tail": [
+        0.42,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "surprised, wide eyes, open mouth, shop interior, lamp light, close-up of face",
+     "balloons": [
+      {
+       "kind": "speech",
+       "text": "これは……\nどこで",
+       "at": [
+        0.22,
+        0.2
+       ],
+       "tail": [
+        0.45,
+        0.42
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [
+      "gen"
+     ],
+     "shot": "eyes closed, gentle smile, holding an umbrella handle close to his chest, warm light, quiet, upper body, wide",
+     "balloons": [
+      {
+       "kind": "whisper",
+       "text": "おかえり",
+       "at": [
+        0.88,
+        0.4
+       ]
+      }
+     ]
+    },
+    {
+     "cast": [],
+     "shot": "scenery, two people walking away under one umbrella, from behind, small figures, wet street, rain, single white lighthouse with bright lamp in the distance, night",
+     "balloons": [
+      {
+       "kind": "caption",
+       "text": "その夜は、\n三分ゆっくり歩いた",
+       "at": [
+        0.88,
+        0.26
+       ]
+      }
+     ]
+    }
+   ],
+   "end": true
+  }
+ ]
+}
