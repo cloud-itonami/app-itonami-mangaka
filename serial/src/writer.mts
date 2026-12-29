@@ -16,11 +16,14 @@ export const askQwen: Ask = async (system, user, max_tokens) => {
     if (a >= 160) throw new Error(`Murakumo has no slot beyond the ${KEEP_FREE} that stay free`);
     await new Promise((r) => setTimeout(r, 15_000));
   }
-  const res = await fetch(GATEWAY, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(240_000), body: JSON.stringify({ model: 'qwen4-35b-a3b', temperature: 0.7, max_tokens, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
-  if (!res.ok) throw new Error(`Qwen4: HTTP ${res.status}`);
-  const text = String((await res.json() as any).choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '');
-  const from = text.indexOf('{'), to = text.lastIndexOf('}');
-  return JSON.parse(text.slice(from, to + 1));
+  let last: unknown;
+  for (let a = 0; a < 3; a++) {
+    const res = await fetch(GATEWAY, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(240_000), body: JSON.stringify({ model: 'qwen4-35b-a3b', temperature: a ? 0.5 : 0.7, max_tokens, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+    if (!res.ok) { last = new Error(`Qwen4: HTTP ${res.status}`); await new Promise((r) => setTimeout(r, 10_000)); continue; }
+    const text = String((await res.json() as any).choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '');
+    try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1).replace(/,\s*([\]}])/g, '$1')); } catch (e) { last = e; }
+  }
+  throw new Error(`Qwen4 gave no usable answer: ${(last as Error).message.slice(0, 120)}`);
 };
 
 /** Page plans: the layouts are chosen here, the model fills the panels. No layout follows itself. */
@@ -34,7 +37,7 @@ export const planFor = (n: number) => PLANS[(n - 1) % PLANS.length]!;
 const words = new Intl.Segmenter('ja', { granularity: 'word' });
 /** Breaks a line of dialogue into short vertical columns at word borders, keeping marks with the word before them. */
 export function columns(text: string, max = 8): string {
-  const flat = text.replace(/\s*\n\s*/g, '\n').replace(/[ 　]/g, '').replace(/[!！]/g, '!').replace(/[?？]/g, '?').replace(/。$/, '').trim();
+  const flat = text.replace(/\s*\n\s*/g, '\n').normalize('NFKC').replace(/\.{2,}|[\u2025\u22ef]+|・{2,}/g, '……').replace(/[—–─]/g, '―').replace(/[~～]/g, '〜').replace(/["'“”‘’()（）\[\]*♡♥★☆,.:;：；]/g, '').replace(/[ 　]/g, '').replace(/[!！]/g, '!').replace(/[?？]/g, '?').replace(/。$/, '').trim();
   if (flat.includes('\n') && flat.split('\n').every((l) => l.length <= 13)) return flat;
   const parts: string[] = [];
   for (const { segment: s } of words.segment(flat.replaceAll('\n', ''))) {
@@ -71,7 +74,7 @@ export function shapePage(layout: string, raw: any, b: Bible): Page {
 const dialogue = (c: Chapter) => c.pages.map((p, i) => `${i + 1}頁 ` + p.panels.map((q) => (q.balloons ?? []).map((t) => `${t.kind === 'caption' ? '地の文' : q.cast[0] ?? '声'}「${t.text.replaceAll('\n', '')}」`).join(' ')).filter(Boolean).join(' / ')).join('\n');
 
 /** One full script that passes scriptFindings and the editor's read-through, or an error saying what kept failing. */
-export async function writeChapter(b: Bible, earlier: Pick<Chapter, 'number' | 'title' | 'logline'>[], ask: Ask = askQwen, log: (s: string) => void = () => {}): Promise<Chapter> {
+export async function writeChapter(b: Bible, earlier: Pick<Chapter, 'number' | 'title' | 'logline'>[], ask: Ask = askQwen, log: (s: string) => void = () => {}, draft: (c: Chapter) => void = () => {}): Promise<Chapter> {
   const number = Math.max(0, ...earlier.map((c) => c.number)) + 1, id = `${b.seriesId}-${String(number).padStart(3, '0')}`, plan = planFor(number), sys = system(b);
   let why = '';
   for (let round = 0; round < 3; round++) {
@@ -105,10 +108,12 @@ sfx は音がある時だけ、かなで一つ。fx は必要な時だけ focus 
       if (bad.length) stuck = `${i + 1}頁: ${bad.join('; ')}`;
     }
     const chapter: Chapter = { id, number, title, logline, pages };
+    draft(chapter);
     const wrong = stuck ? [stuck] : scriptFindings(b, chapter);
     if (!wrong.length) {
       const v = await ask('あなたは少年漫画の編集者です。返事は JSON だけにします。', `次の話を通して読み、公開してよいか判断してください。見る点: 筋が通るか、日本語が自然か、人物の口調が決まりと合うか、全年齢向けか、既存の作品に似すぎないか。
 決まり: ${b.rules.join(' ')}\n題: ${title}\n${logline}\n${dialogue(chapter)}\n{"ok":true,"problems":["直すべき大きな問題だけ"]}`, 700);
+      log(`editor: ${JSON.stringify(v).slice(0, 300)}`);
       if (v?.ok === true) return chapter;
       wrong.push(...(Array.isArray(v?.problems) ? v.problems.map(String) : ['編集の確認を通りません']));
     }

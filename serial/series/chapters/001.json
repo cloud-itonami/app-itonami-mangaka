@@ -12,7 +12,7 @@
      "cast": [
       "tsumugi"
      ],
-     "shot": "standing on hilltop stone steps, looking back at viewer over shoulder, smile, holding one large toothed gear under her arm, wind, hair blowing, one single white lighthouse on the cape behind her, harbour town below, huge cloudy evening sky, from below, full body",
+     "shot": "standing on stone steps on a hill, looking back over shoulder at viewer, confident smile, holding a wrench, apron and hair blowing in the wind, one single tall white lighthouse in the background, sea horizon, huge evening clouds, from below, full body",
      "focus": [
       0.5,
       0.55
@@ -308,7 +308,7 @@
     },
     {
      "cast": [],
-     "shot": "no humans, close-up of a few large brass clock gears meshing together, teeth, simple clockwork, shadow, still life",
+     "shot": "no humans, simple clock mechanism, two large round cogwheels meshing, metal teeth, flat view from front, clean background, still life",
      "sfx": [
       {
        "text": "カチ…",
@@ -325,7 +325,7 @@
      "cast": [
       "tsumugi"
      ],
-     "shot": "close-up, alone, surprised, holding a small round pocket watch next to her ear with one hand, listening, looking up, dark background",
+     "shot": "close-up portrait, surprised, holding a small round pocket watch up to her own ear, one hand, listening, looking to the side, dark background",
      "balloons": [
       {
        "kind": "speech",
@@ -394,7 +394,7 @@
      "cast": [
       "tsumugi"
      ],
-     "shot": "alone, shocked, wide eyes, open mouth, stepping back, holding a wrench, upper body, dark machinery background",
+     "shot": "surprised, open mouth, detailed eyes, big round pupils visible through glasses, leaning back, holding a wrench, upper body, dark machinery background",
      "fx": "focus",
      "balloons": [
       {
