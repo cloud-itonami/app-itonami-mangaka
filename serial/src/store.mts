@@ -25,10 +25,11 @@ function writeToken(): string {
 /** Stores bytes and reads them back. Bytes that are already there are not sent again. */
 export async function putBytes(bytes: Uint8Array): Promise<string> {
   const cid = rawCid(bytes), url = `https://yataverse.com/ipfs/${cid}`;
-  const there = async () => { const r = await fetch(url, { redirect: 'error', cache: 'no-store' }); return r.ok && sha256(new Uint8Array(await r.arrayBuffer())) === sha256(bytes); };
-  if (await there().catch(() => false)) return cid;
+  const there = async (ms = 30_000) => { const r = await fetch(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(ms) }); return r.ok && sha256(new Uint8Array(await r.arrayBuffer())) === sha256(bytes); };
+  // Asking for bytes that are not there takes the gateway 16 s; writing the same bytes twice is harmless.
+  if (await there(5000).catch(() => false)) return cid;
   for (let a = 0; ; a++) {
-    const r = await fetch(url, { method: 'PUT', redirect: 'error', headers: { authorization: `Bearer ${writeToken()}`, 'content-type': 'application/vnd.ipld.raw' }, body: Buffer.from(bytes) });
+    const r = await fetch(url, { method: 'PUT', redirect: 'error', headers: { authorization: `Bearer ${writeToken()}`, 'content-type': 'application/vnd.ipld.raw' }, body: Buffer.from(bytes), signal: AbortSignal.timeout(60_000) });
     if (r.ok) break;
     if (a >= 4 || ![408, 429, 500, 502, 503, 504].includes(r.status)) throw new Error(`Yataverse refused a write: HTTP ${r.status}`);
     await pause(3000 * (a + 1));

@@ -56,8 +56,9 @@ let live: any = null;
 for (let i = 0; i < 20 && live?.commit !== commit; i++) { await new Promise((r) => setTimeout(r, 3000)); live = await fetch(`https://${HOST}/health`, { cache: 'no-store' }).then((r) => r.json()).catch(() => null); }
 // A new route reaches the edge locations at different moments: ask again until both answer, for up to a minute.
 const settled = async (url: string) => { let r = await probe(url); for (let i = 0; i < 20 && r.status !== 200; i++) { await new Promise((ok) => setTimeout(ok, 3000)); r = await probe(url); } return r; };
-const after = { home: await settled(`https://${HOST}/`), credits: await settled(`https://${HOST}/credits`), neighbour: await probe(`https://${ZONE}/`), others: await Promise.all(routes.filter((r) => /^[a-z0-9.-]+\/\*$/.test(r.pattern) && r.pattern !== PATTERN).map((r) => probe(`https://${r.pattern.replace('/*', '/')}`))) };
-const ok = live?.commit === commit && after.home.status === 200 && after.credits.status === 200 && after.neighbour.status === before.neighbour.status;
+const cover = (await fetch(`https://${HOST}/`, { cache: 'no-store' }).then((r) => r.text()).catch(() => '')).match(/\/p\/[a-z0-9-]+\/1\.webp/)?.[0];
+const after = { picture: cover ? await settled(`https://${HOST}${cover}`) : null, home: await settled(`https://${HOST}/`), credits: await settled(`https://${HOST}/credits`), neighbour: await probe(`https://${ZONE}/`), others: await Promise.all(routes.filter((r) => /^[a-z0-9.-]+\/\*$/.test(r.pattern) && r.pattern !== PATTERN).map((r) => probe(`https://${r.pattern.replace('/*', '/')}`))) };
+const ok = live?.commit === commit && after.home.status === 200 && after.credits.status === 200 && (!after.picture || after.picture.status === 200) && after.neighbour.status === before.neighbour.status;
 writeFileSync(join(audit, `${before.at.replace(/[:.]/g, '-')}.json`), JSON.stringify({ actor: 'agent', commit, before, rule24, previous, current: versions(), rollback, live, after, ok }, null, 1));
 console.log(JSON.stringify({ ok, live, after, rollback }, null, 1));
 if (!ok) fail(`a live probe failed; roll back with: ${rollback}`);
