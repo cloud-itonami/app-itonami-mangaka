@@ -6,7 +6,7 @@
  * Every step looks at what already exists before it acts, so a tick after a failure carries on where the last one ended.
  */
 import { execFile, execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -215,7 +215,8 @@ async function tick(trigger: string): Promise<number> {
   return outcome === 'failed' || outcome === 'blocked' ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// The schedule starts this file through the "current" link, so compare the real paths.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const cmd = process.argv[2], arg = process.argv[3];
   mkdirSync(P.state, { recursive: true });
   if (cmd === 'tick') process.exit(await tick(opt('--trigger', 'manual') === 'schedule' ? 'schedule' : 'manual'));

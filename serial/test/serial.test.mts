@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { panelJob } from '../src/comfy.mts';
 import { pageFindings, pictureFindings, scriptFindings } from '../src/quality.mts';
@@ -50,6 +52,12 @@ test('a tick is stopped by the switch, resumes unfinished work first and after t
   assert.equal(decide({ ...s, active }, true, now, 'schedule'), 'stopped'); assert.equal(decide({ ...s, active }, false, now, 'schedule'), 'resume');
   const done = (lastPublishedAt: string, lastNumber: number) => decide({ active: { ...active, step: 'done' }, lastPublishedAt, lastNumber }, false, now, 'schedule');
   assert.equal(done('2027-01-01T23:00:00Z', 2), 'new'); assert.equal(done('2027-01-01T20:00:00Z', 3), 'idle'); assert.equal(done('2026-12-26T00:59:00Z', 3), 'new');
+});
+test('the runner works when it is started through a link, as the schedule does', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mangaka-link-')), link = join(dir, 'current'), env = { ...process.env, MANGAKA_STATE: join(dir, 'state') };
+  symlinkSync(fileURLToPath(new URL('../..', import.meta.url)), link);
+  const go = (...a: string[]) => execFileSync(process.execPath, [join(link, 'serial/src/run.mts'), ...a], { encoding: 'utf8', env });
+  assert.match(go('stop', 'test'), /stopped/); assert.equal(JSON.parse(go('status')).stopped, true); assert.match(go('start'), /started/); assert.equal(JSON.parse(go('status')).stopped, false);
 });
 test('an existing post is found on any page of the account, by its exact link', async () => {
   const url = 'https://mangaka.itonami.app/c/sanpun-okure-001', pages: any = { '': { records: [{ uri: 'a', value: { text: `x ${url}0` } }], cursor: '2' }, 2: { records: [{ uri: 'b', value: { text: `題\n${url}` } }] } };
