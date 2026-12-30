@@ -84,6 +84,7 @@ export function lookFindings(p: Panel, t: Tags): string[] {
   if (who === 'gen' && v('dark_skin', 'dark-skinned_male', 'tan') > 0.25) out.push('Gen has dark skin');
   if (who === 'kai') {
     if (v('white_coat', 'open_coat') > 0.3) out.push('Kai wears another coat');
+    if (v('long_hair', 'very_long_hair') > 0.5 && v('long_hair', 'very_long_hair') > v('short_hair')) out.push('Kai has long hair');
     if (v('plaid_scarf', 'white_scarf', 'black_scarf', 'checkered_scarf') > Math.max(0.35, v('striped_scarf'))) out.push('Kai wears another scarf');
   }
   return out;

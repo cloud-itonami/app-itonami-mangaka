@@ -22,7 +22,7 @@ test('the fixed looks start at chapter 5; the chapters before are drawn exactly 
 test('a drawing in which a character looks different is refused', () => {
   const p = (who: string, shot = 'smile, upper body') => ({ cast: [who], shot });
   assert.deepEqual(lookFindings(p('gen'), { dark_skin: 0.4 }), ['Gen has dark skin']); assert.deepEqual(lookFindings(p('gen'), { dark_skin: 0.1 }), []);
-  assert.deepEqual(lookFindings(p('kai'), { striped_scarf: 0.6, white_coat: 0.5 }), ['Kai wears another coat']); assert.match(lookFindings(p('kai'), { plaid_scarf: 0.6, striped_scarf: 0.2 }).join(), /another scarf/);
+  assert.deepEqual(lookFindings(p('kai'), { striped_scarf: 0.6, white_coat: 0.5 }), ['Kai wears another coat']); assert.deepEqual(lookFindings(p('kai'), { long_hair: 0.8, short_hair: 0.1 }), ['Kai has long hair']); assert.match(lookFindings(p('kai'), { plaid_scarf: 0.6, striped_scarf: 0.2 }).join(), /another scarf/);
   assert.deepEqual(lookFindings(p('kai'), {}), []); assert.deepEqual(lookFindings(p('kai'), { striped_scarf: 0.5 }), []);
 });
 test('a drawing without the thing the panel is about is refused', () => {
