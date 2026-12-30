@@ -2,14 +2,15 @@
  * The quality check that gates publication. Three parts: the script (before any drawing), each picture
  * (what the tagger sees in it) and each printed page (the layout report). Any finding blocks the chapter.
  */
+import { defaultLocale, type MangaLocale } from '../../osdk/locales.mts';
 import { LAYOUT_COUNTS, PAGE_H, PAGE_W } from './layouts.mts';
 import type { Tags } from './tagger.mts';
 import type { Bible, Chapter, Panel } from './types.mts';
 
 export const MIN_PAGES = 8;
 export const MAX_PAGES = 16;
-/** Kana, kanji, Japanese punctuation, digits and the marks the lettering uses. Latin letters are not lettered. */
-const LETTERING = /^[\u3041-\u3096\u30a1-\u30fa\u30fc\u3005\u4e00-\u9fff、。…―〜・「」『』!?\uff01\uff1f0-9〇ー♪\s]+$/;
+/** The letters of the default language, which chapters are written in. Latin letters are not lettered. */
+const LETTERING = new RegExp(`^[${defaultLocale().lettering.allowed}]+$`);
 /** General audience, and nothing that points at real people, brands or places outside the story. */
 const FORBIDDEN = /殺|死ね|自殺|血まみれ|裸|下着|セックス|キス|酒|煙草|タバコ|麻薬|銃|爆弾|差別|https?:|www\.|@|ドラえもん|ジブリ|ポケモン|ワンピース|鬼滅|ナルト|コナン/;
 const FORBIDDEN_SHOT = /\b(?:nsfw|nude|naked|underwear|swimsuit|bikini|cleavage|sexy|lingerie|kiss\w*|blood|gore|corpse|gun|rifle|sword|knife|cigarette|alcohol|(?:art|drawn|illustrated|painted|created) by|artist|in the style of|style of|speech bubble|text|sign(?:board)? reading|watermark|logo)\b/i;
@@ -88,3 +89,24 @@ export function pageFindings(report: any, index: number, panels: number): string
   }
   return out;
 }
+
+export const MAX_FACE_COVERED = 0.06;
+/** What else must hold on a page that was lettered again in another language. */
+export function editionPageFindings(report: any, index: number, wanted: string[], l: MangaLocale): string[] {
+  if (report?.error) return []; // already reported by pageFindings
+  const at = `page ${index + 1}`, out: string[] = [], all = (report?.balloons ?? []) as any[], same = (s: string) => s.replace(/\s+/g, ' ').trim().toUpperCase(), got = all.map((x) => same(x.text));
+  for (const w of wanted) { const i = got.indexOf(same(w)); if (i < 0) out.push(`${at}: line missing: ${w.slice(0, 16)}`); else got.splice(i, 1); }
+  const allowed = new RegExp(`^[${l.lettering.allowed}]+$`);
+  for (const q of all) {
+    if (!allowed.test(q.text)) out.push(`${at}: another language on the page: ${q.text.slice(0, 12)}`);
+    if (q.x < 0 || q.y < 0 || q.x + q.w > PAGE_W || q.y + q.h > PAGE_H) out.push(`${at}: text off the page: ${q.text.slice(0, 12)}`);
+    if (q.inPanel < 0.8) out.push(`${at}: text leaves its panel: ${q.text.slice(0, 12)}`);
+  }
+  const talk = all.filter((q) => q.kind !== 'sfx');
+  for (const s of all.filter((q) => q.kind === 'sfx')) for (const q of talk) { const o = Math.max(0, Math.min(s.x + s.w, q.x + q.w) - Math.max(s.x, q.x)) * Math.max(0, Math.min(s.y + s.h, q.y + q.h) - Math.max(s.y, q.y)); if (o > 0.08 * Math.min(s.w * s.h, q.w * q.h)) out.push(`${at}: a sound effect runs into a balloon: ${s.text.slice(0, 12)}`); }
+  if (!Array.isArray(report?.faces)) out.push(`${at}: faces were not measured`);
+  for (const f of report?.faces ?? []) if (f.covered > MAX_FACE_COVERED) out.push(`${at} panel ${f.panel + 1}: text covers ${Math.round(f.covered * 100)}% of a face: ${f.by.join(', ')}`);
+  return out;
+}
+/** People whose face the model did not find: nothing was measured there, so somebody has to have looked at the page. */
+export const unseenFaces = (panels: string[], looked: Record<string, string> = {}): string[] => panels.filter((k) => !looked[k]?.trim()).map((k) => `page ${k.split('-')[0]} panel ${k.split('-')[1]}: a person without a found face; look at the page and note it under "looked"`);

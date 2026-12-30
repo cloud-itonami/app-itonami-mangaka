@@ -11,7 +11,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHECKPOINT } from './comfy.mts';
-import { FONTS } from './compose.mts';
+import { fontsOf } from './compose.mts';
 import { d1, putBytes, q, rawCid, sha256, type Db } from './store.mts';
 import { TAGGER } from './tagger.mts';
 import type { Bible, Chapter } from './types.mts';
@@ -39,7 +39,7 @@ export function manifestBytes(b: Bible, c: Chapter, pages: { cid: string; sha256
   return Buffer.from(JSON.stringify({
     schema: 'itonami.mangaka.chapter/v1', series: { id: b.seriesId, title: b.title }, chapter: { id: c.id, number: c.number, title: c.title, logline: c.logline },
     aiGenerated: true, reading: 'right-to-left',
-    madeWith: { pictures: `${CHECKPOINT} (CreativeML Open RAIL++-M)`, check: `${TAGGER.model}@${TAGGER.revision} (${TAGGER.license})`, fonts: Object.values(FONTS).map(([f]) => `${f} (OFL-1.1)`) },
+    madeWith: { pictures: `${CHECKPOINT} (CreativeML Open RAIL++-M)`, check: `${TAGGER.model}@${TAGGER.revision} (${TAGGER.license})`, fonts: Object.values(fontsOf()).map(([f]) => `${f} (OFL-1.1)`) },
     pages: pages.map((p, i) => ({ n: i + 1, cid: p.cid, sha256: p.sha256, width: 1600, height: 2262, type: 'image/webp', text: altOf(c, i) })),
     pictures: report.pictures.map((p: any) => ({ panel: p.key, seed: p.seed, sha256: p.sha256 })),
   }));
@@ -51,22 +51,29 @@ const here = fileURLToPath(new URL('.', import.meta.url)), app = join(here, '..'
 const opt = (n: string, d: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1]! : d; };
 /** The installed release puts pinned copies of the other repositories beside this one; a checkout can point elsewhere. */
 const rel = process.env.MANGAKA_RELEASE ?? join(app, '..');
-const P = { state: process.env.MANGAKA_STATE ?? join(homedir(), '.local/state/itonami-mangaka'), series: join(app, 'serial/series'), web: join(app, 'web/wrangler.jsonc'), pds: join(rel, 'yataverse'), l1: join(rel, 'apex'), west: join(rel, 'west'), wrangler: join(rel, 'tools/node_modules/.bin/wrangler') };
-const GAD = 'gad', GAD_DIR = '/home/gad/.local/state/itonami-mangaka', GAD_NODE = '/opt/itonami-node-v22.23.3/bin/node';
+export const P = { state: process.env.MANGAKA_STATE ?? join(homedir(), '.local/state/itonami-mangaka'), series: join(app, 'serial/series'), web: join(app, 'web/wrangler.jsonc'), pds: join(rel, 'yataverse'), l1: join(rel, 'apex'), west: join(rel, 'west'), wrangler: join(rel, 'tools/node_modules/.bin/wrangler') };
+export const GAD = 'gad', GAD_DIR = '/home/gad/.local/state/itonami-mangaka', GAD_NODE = '/opt/itonami-node-v22.23.3/bin/node';
 const stopFile = join(P.state, 'STOP'), stateFile = join(P.state, 'state.json');
-const load = <T,>(f: string): T => JSON.parse(readFileSync(f, 'utf8'));
-const store = (f: string, v: unknown) => { writeFileSync(`${f}.part`, JSON.stringify(v, null, 1)); renameSync(`${f}.part`, f); };
-const log = (s: string) => console.log(`${new Date().toISOString()} ${s}`);
-const run = (cmd: string, args: string[], timeout = 300_000, cwd?: string) => new Promise<string>((ok, no) => execFile(cmd, args, { timeout, cwd, maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(Object.assign(new Error(`${cmd.split('/').pop()} ${args[0]?.split('/').pop()}: ${e.killed ? `no answer in ${timeout / 1000} s. ` : ''}${(err || out || e.message).replace(/Pseudo-terminal.*\n/, '').slice(-400)}`), { code: (e as any).code })) : ok(out))));
-const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ConnectionAttempts=6', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=8'];
-const ssh = (cmd: string, timeout?: number) => run('ssh', [...SSH, GAD, cmd], timeout);
+export const load = <T,>(f: string): T => JSON.parse(readFileSync(f, 'utf8'));
+export const store = (f: string, v: unknown) => { writeFileSync(`${f}.part`, JSON.stringify(v, null, 1)); renameSync(`${f}.part`, f); };
+export const log = (s: string) => console.log(`${new Date().toISOString()} ${s}`);
+export const run = (cmd: string, args: string[], timeout = 300_000, cwd?: string) => new Promise<string>((ok, no) => execFile(cmd, args, { timeout, cwd, maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(Object.assign(new Error(`${cmd.split('/').pop()} ${args[0]?.split('/').pop()}: ${e.killed ? `no answer in ${timeout / 1000} s. ` : ''}${(err || out || e.message).replace(/Pseudo-terminal.*\n/, '').slice(-400)}`), { code: (e as any).code })) : ok(out))));
+export const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ConnectionAttempts=6', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=8'];
+export const ssh = (cmd: string, timeout?: number) => run('ssh', [...SSH, GAD, cmd], timeout);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const chapterFile = (id: string) => { const own = join(P.state, 'chapters', `${id}.json`), shipped = join(P.series, 'chapters', `${id.slice(-3)}.json`); return existsSync(own) ? own : shipped; };
+export const chapterFile = (id: string) => { const own = join(P.state, 'chapters', `${id}.json`), shipped = join(P.series, 'chapters', `${id.slice(-3)}.json`); return existsSync(own) ? own : shipped; };
 const picksFile = (id: string) => join(P.series, 'chapters', `${id.slice(-3)}.picks.json`);
 class Blocked extends Error {}
 class Working extends Error {}
 class Waiting extends Error {}
+
+/** The program on gad keeps the folder layout of this repository, because it reads the languages from the ontology too. */
+export async function sendProgram() {
+  await ssh(`mkdir -p ${GAD_DIR}/app/serial/src ${GAD_DIR}/app/osdk`);
+  await run('rsync', ['-a', '--delete', '-e', `ssh ${SSH.join(' ')}`, here, `${GAD}:${GAD_DIR}/app/serial/src/`]);
+  await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(app, 'osdk/locales.mts'), `${GAD}:${GAD_DIR}/app/osdk/`]);
+}
 
 async function draw(a: Active, b: Bible, c: Chapter) {
   const dir = `${GAD_DIR}/jobs/${a.id}`, local = join(P.state, 'chapters', a.id);
@@ -76,13 +83,13 @@ async function draw(a: Active, b: Bible, c: Chapter) {
   const remote = async () => { const t = await ssh(`cat ${dir}/status.json 2>/dev/null; echo; cat ${dir}/chapter.json ${dir}/bible.json 2>/dev/null | wc -c; [ -f ${dir}/chapter.json ] && sha256sum ${dir}/chapter.json ${dir}/bible.json | cut -c1-64 | tr -d '\\n'`); const [s, ...r] = [t.slice(0, t.lastIndexOf('}') + 1), t]; return { status: s ? JSON.parse(s) : null, same: r[0]!.trim().endsWith(same) }; };
   let st = await remote();
   if (!(st.same && st.status?.outcome === 'done')) {
-    await ssh(`mkdir -p ${dir} ${GAD_DIR}/src`);
+    await ssh(`mkdir -p ${dir}`);
     if (!(st.same && ['drawing', 'printing'].includes(st.status?.outcome) && await ssh(`kill -0 ${Number(st.status.pid)} && echo up || true`).then((x) => x.includes('up')))) {
-      await run('rsync', ['-a', '--delete', '-e', `ssh ${SSH.join(' ')}`, `${here}`, `${GAD}:${GAD_DIR}/src/`]);
+      await sendProgram();
       const picks = picksFile(a.id);
       await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(local, 'chapter.json'), join(local, 'bible.json'), ...(existsSync(picks) ? [picks] : []), `${GAD}:${dir}/`]);
       if (existsSync(picks)) await ssh(`mv ${dir}/${a.id.slice(-3)}.picks.json ${dir}/picks.json`);
-      await ssh(`cd ${GAD_DIR} && rm -f ${dir}/status.json && setsid nohup ${GAD_NODE} --experimental-strip-types --no-warnings src/studio.mts ${dir} --round ${a.round} > ${dir}/log.txt 2>&1 < /dev/null &`);
+      await ssh(`cd ${GAD_DIR} && rm -f ${dir}/status.json && setsid nohup ${GAD_NODE} --experimental-strip-types --no-warnings app/serial/src/studio.mts ${dir} --round ${a.round} > ${dir}/log.txt 2>&1 < /dev/null &`);
       log(`drawing started on gad, round ${a.round}`);
     }
     for (const end = Date.now() + WAIT_MS; ; ) {
@@ -163,12 +170,16 @@ async function post(a: Active, b: Bible, c: Chapter, s: State, save: () => void)
   a.postUri = uri;
 }
 
-async function record(a: Active, c: Chapter, db: Db) {
-  const args = (verb: string) => [join(P.l1, 'scripts/record-content-digest.mts'), verb, '--state-dir', join(P.state, 'l1'), '--subject', c.id, '--sha256', a.sha256!];
-  await run(process.execPath, [...args('record'), '--cid', rawCid(readFileSync(join(P.state, 'chapters', a.id, 'manifest.json')))], 300_000);
+/** Records a digest on the local test chain and reads it back. */
+export async function recordDigest(subject: string, digest: string, manifest: Uint8Array) {
+  const args = (verb: string) => [join(P.l1, 'scripts/record-content-digest.mts'), verb, '--state-dir', join(P.state, 'l1'), '--subject', subject, '--sha256', digest];
+  await run(process.execPath, [...args('record'), '--cid', rawCid(manifest)], 300_000);
   const v = JSON.parse(await run(process.execPath, args('verify'), 300_000));
   if (v.readBack?.matches !== true || v.environment !== 'local-anvil-rehearsal') throw new Error('the chain record does not match the chapter');
-  const rec = { environment: v.environment, chainId: v.chainId, contract: v.contractAddress, opHash: v.record.opHash, txHash: v.record.txHash, readBackMatches: true, recordedAt: v.record.recordedAt };
+  return { environment: v.environment, chainId: v.chainId, contract: v.contractAddress, opHash: v.record.opHash, txHash: v.record.txHash, readBackMatches: true, recordedAt: v.record.recordedAt };
+}
+async function record(a: Active, c: Chapter, db: Db) {
+  const rec = await recordDigest(c.id, a.sha256!, readFileSync(join(P.state, 'chapters', a.id, 'manifest.json')));
   await db.run(`UPDATE chapter SET record_json=${q(JSON.stringify(rec))} WHERE id=${q(c.id)} AND content_sha256=${q(a.sha256!)};`);
 }
 
@@ -179,15 +190,21 @@ export function runRows(rows: Run[]): string {
   return `INSERT INTO run (id, trigger, started_at, finished_at, outcome, chapter_id, detail) VALUES ${rows.map((r) => `(${[r.id, r.trigger, r.started_at, r.finished_at, r.outcome, r.chapter_id, open(r)].map(q).join(', ')})`).join(', ')} ON CONFLICT DO NOTHING;`;
 }
 
-async function tick(trigger: string): Promise<number> {
+/** One writer at a time on this host: a tick or an edition. Returns how to let go, or null while another one works. */
+export function takeLock(): (() => void) | null {
   mkdirSync(join(P.state, 'chapters'), { recursive: true });
   const lock = join(P.state, 'tick.lock');
   try { writeFileSync(lock, String(process.pid), { flag: 'wx' }); } catch {
     const pid = Number(readFileSync(lock, 'utf8')); let up = false;
-    try { up = execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).includes('run.mts'); } catch { /* gone */ }
-    if (up) { log(`another tick is running (pid ${pid})`); return 0; }
+    try { up = /(?:run|edition)\.mts/.test(execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' })); } catch { /* gone */ }
+    if (up) { log(`another run is active (pid ${pid})`); return null; }
     writeFileSync(lock, String(process.pid));
   }
+  return () => rmSync(lock, { force: true });
+}
+
+async function tick(trigger: string): Promise<number> {
+  const unlock = takeLock(); if (!unlock) return 0;
   const s: State = existsSync(stateFile) ? load(stateFile) : emptyState(), save = () => store(stateFile, s);
   const b = load<Bible>(join(P.series, 'bible.json')), db = d1(P.wrangler, P.web), startedAt = new Date().toISOString(), what = decide(s, existsSync(stopFile), Date.now(), trigger);
   let outcome: string = what, detail = '', chapterId: string | null = s.active?.id ?? null;
@@ -213,7 +230,7 @@ async function tick(trigger: string): Promise<number> {
   } catch (e) {
     const a = s.active; outcome = e instanceof Blocked ? 'blocked' : e instanceof Working ? 'working' : e instanceof Waiting ? 'waiting' : 'failed'; detail = `${a && a.step !== 'done' ? a.step : 'script'}: ${(e as Error).message}`.slice(0, 500);
     if (a && a.step !== 'done') { a.note = detail; if (e instanceof Blocked && a.step === 'draw' && a.round < MAX_ROUNDS - 1) a.round++; save(); }
-  } finally { rmSync(lock, { force: true }); }
+  } finally { unlock(); }
   const row: Run = { id: `${startedAt}-${process.pid}`, trigger, started_at: startedAt, finished_at: new Date().toISOString(), outcome, chapter_id: chapterId, detail };
   log(`${outcome} ${detail}`); appendFileSync(join(P.state, 'runs.jsonl'), JSON.stringify(row) + '\n');
   // The last runs go up together, so a row the database missed is there after the next run.

@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { offered } from '../osdk/locales.mts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), NAME = 'itonami-mangaka', HOST = 'mangaka.itonami.app', ZONE = 'itonami.app', PATTERN = `${HOST}/*`;
 const opt = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
@@ -23,7 +24,7 @@ git('fetch', '-q', 'origin', 'main');
 const commit = git('rev-parse', 'HEAD');
 if (commit !== git('rev-parse', 'origin/main')) fail('HEAD is not origin/main');
 if (git('status', '--porcelain', '--untracked-files=no')) fail('tracked files have changes');
-execFileSync(process.execPath, ['--test', 'web/test/reader.test.mts'], { cwd: ROOT, stdio: 'ignore' });
+execFileSync(process.execPath, ['--test', 'web/test/reader.test.mts', 'serial/test/languages.test.mts'], { cwd: ROOT, stdio: 'ignore' });
 
 // 2. The zone as it is now. The token of this host's Cloudflare sign-in stays in this process.
 const token = execFileSync(wrangler, ['auth', 'token'], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').at(-1)!.trim();
@@ -57,8 +58,8 @@ for (let i = 0; i < 20 && live?.commit !== commit; i++) { await new Promise((r) 
 // A new route reaches the edge locations at different moments: ask again until both answer, for up to a minute.
 const settled = async (url: string) => { let r = await probe(url); for (let i = 0; i < 20 && r.status !== 200; i++) { await new Promise((ok) => setTimeout(ok, 3000)); r = await probe(url); } return r; };
 const cover = (await fetch(`https://${HOST}/`, { cache: 'no-store' }).then((r) => r.text()).catch(() => '')).match(/\/p\/[a-z0-9-]+\/1\.webp/)?.[0];
-const after = { picture: cover ? await settled(`https://${HOST}${cover}`) : null, home: await settled(`https://${HOST}/`), credits: await settled(`https://${HOST}/credits`), neighbour: await probe(`https://${ZONE}/`), others: await Promise.all(routes.filter((r) => /^[a-z0-9.-]+\/\*$/.test(r.pattern) && r.pattern !== PATTERN).map((r) => probe(`https://${r.pattern.replace('/*', '/')}`))) };
-const ok = live?.commit === commit && after.home.status === 200 && after.credits.status === 200 && (!after.picture || after.picture.status === 200) && after.neighbour.status === before.neighbour.status;
+const after = { picture: cover ? await settled(`https://${HOST}${cover}`) : null, home: await settled(`https://${HOST}/`), credits: await settled(`https://${HOST}/credits`), languages: await Promise.all(offered().filter((l) => l.path).map((l) => settled(`https://${HOST}/${l.path}/`))), neighbour: await probe(`https://${ZONE}/`), others: await Promise.all(routes.filter((r) => /^[a-z0-9.-]+\/\*$/.test(r.pattern) && r.pattern !== PATTERN).map((r) => probe(`https://${r.pattern.replace('/*', '/')}`))) };
+const ok = live?.commit === commit && after.home.status === 200 && after.credits.status === 200 && after.languages.every((r) => r.status === 200) && (!after.picture || after.picture.status === 200) && after.neighbour.status === before.neighbour.status;
 writeFileSync(join(audit, `${before.at.replace(/[:.]/g, '-')}.json`), JSON.stringify({ actor: 'agent', commit, before, rule24, previous, current: versions(), rollback, live, after, ok }, null, 1));
 console.log(JSON.stringify({ ok, live, after, rollback }, null, 1));
 if (!ok) fail(`a live probe failed; roll back with: ${rollback}`);

@@ -4,6 +4,7 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MangaPage } from './MangaPage.js';
 import type { StoryboardArtifact } from './StoryboardArtifact.js';
 import type { CharacterGraph } from './CharacterGraph.js';
+import type { MangaChapter } from './MangaChapter.js';
 import type { RepositoryAnchor } from './RepositoryAnchor.js';
 import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
@@ -40,6 +41,7 @@ export namespace MangaWork {
 
   export interface Links {
     readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly chapters: MangaChapter.ObjectSet;
     readonly characterGraphs: CharacterGraph.ObjectSet;
     readonly pages: MangaPage.ObjectSet;
     readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
@@ -189,6 +191,7 @@ export interface MangaWork extends $ObjectTypeDefinition {
     };
     links: {
       canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      chapters: $ObjectMetadata.Link<MangaChapter, true>;
       characterGraphs: $ObjectMetadata.Link<CharacterGraph, true>;
       pages: $ObjectMetadata.Link<MangaPage, true>;
       repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;

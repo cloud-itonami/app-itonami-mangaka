@@ -2,7 +2,7 @@
 
 オリジナル漫画「三分おくれの灯台」を一話ずつ作り、検査し、公開し、告知し、記録します。物語、絵、写植はすべて AI が作ります。
 
-- 読む: https://mangaka.itonami.app/
+- 読む: https://mangaka.itonami.app/ （英語: https://mangaka.itonami.app/en/）
 - 状態: https://mangaka.itonami.app/health
 
 ## 流れ
@@ -42,6 +42,25 @@ node serial/src/install.mts remove      # 予定を外す
 
 reader の公開は `node web/deploy.mts --wrangler <bin> --policy <west-manifest の docs/process-cycle/ontology>`。戻すコマンドは実行時に表示します。
 
+## ほかの言語の版
+
+言語、既定の言語、代わりに見せる順、書体と大きさ、画面の文言、用語は `osdk/locales.mts` だけで決めます。
+写植、サイト、公開の処理は同じ定義を読むので、言語の一覧をほかの場所に書きません。設計の判断は `osdk/locales.decision.mts` にあります。
+
+```
+node serial/src/edition.mts check    <chapter id> en-US   # 訳の抜け、数字、用語、原文との対応を見る
+node serial/src/edition.mts review   <chapter id> en-US   # 訳者と別の Claude が全行を読む
+node serial/src/edition.mts letter   <chapter id> en-US   # gad で組み、頁を検査して手元に戻す
+node serial/src/edition.mts publish  <chapter id> en-US   # 頁、行、版のハッシュ。投稿はしない
+node serial/src/edition.mts withdraw <chapter id> en-US
+```
+
+- 訳は `series/translations/<言語>/NNN.json`。絵は原版のものをハッシュで確かめて使い、描き直さない。
+- 横書きの文字は、顔、効果音、ほかの吹き出しを避けて置く。顔の 6% より多くを隠すと止まる。
+- 顔が見つからない人物のコマは測れない。頁を見て、`looked` に見たことを書くまで止まる。`letter` のあとは必ず全頁を見る。
+- 版は原版の行、頁、ハッシュ、投稿を変えない。訳のない話は日本語のまま見せ、毎週の公開は訳を待たない。
+- Claude は契約中の定額の範囲だけで使う。API キーや超過課金を見つけたら止まる。
+
 ## 失敗したとき
 
 どの段も、先に今ある結果を見てから動きます。次の `tick` が続きから進めるので、手で消すものはありません。
@@ -59,6 +78,8 @@ reader の公開は `node web/deploy.mts --wrangler <bin> --policy <west-manifes
 |---|---|---|
 | Animagine XL 4.0 | CreativeML Open RAIL++-M。出力の公開と商用利用が可 | Hugging Face のモデルカード（2026-12-29） |
 | WD ViT Tagger v3 | Apache-2.0。検査だけに使う | Hugging Face のモデルカード（2026-12-29） |
+| Comic Neue Bold（英語版のせりふ） | SIL OFL 1.1 | google/fonts の OFL.txt（2026-12-30） |
+| deepghs anime_face_detection v1.4_s | MIT。検査と文字の配置だけに使う | Hugging Face のモデルカード（2026-12-30） |
 | しっぽりアンチック B1、デラゴシック One、レゲエ One、ZEN 角ゴシック NEW | SIL OFL 1.1 | google/fonts の OFL.txt（2026-12-29） |
 
 特定の作家や作品をまねる指示は、`quality.mts` が拒みます。

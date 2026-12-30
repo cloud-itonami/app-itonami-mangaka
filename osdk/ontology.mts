@@ -8,6 +8,7 @@ import {
   importOntologyEntity,
   importSharedPropertyType,
 } from "@osdk/maker";
+import { DEFINITION } from "./locales.mts";
 
 const str = () => ({ type: "string" as const });
 const int = () => ({ type: "integer" as const });
@@ -286,6 +287,170 @@ export const objPerceptionAxis = defineObject({
   },
 });
 
+// Chapters, their lines and the languages they are read in (AWAI-4883). The instances of MangaLocale and MangaTerm
+// are in locales.mts, chapters and lines in serial/series/chapters, translations in serial/series/translations.
+export const objMangaLocale = defineObject({
+  apiName: "MangaLocale",
+  displayName: "Manga Locale",
+  pluralDisplayName: "Manga Locales",
+  description: "A language the manga can be read in: its BCP 47 tag, URL path, lettering and place in the fallback order. Exactly one is the default.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    languageTag: str(),
+    ownName: str(),
+    urlPath: str(),
+    isOffered: bool(),
+    isDefault: bool(),
+    fallbackRank: int(),
+    letteringDirection: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMangaChapter = defineObject({
+  apiName: "MangaChapter",
+  displayName: "Manga Chapter",
+  pluralDisplayName: "Manga Chapters",
+  description: "One chapter of a manga work, written in the default language.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workId: str(),
+    chapterNumber: int(),
+    title: str(),
+    logline: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMangaLine = defineObject({
+  apiName: "MangaLine",
+  displayName: "Manga Line",
+  pluralDisplayName: "Manga Lines",
+  description: "One piece of text on a page: a title, a balloon, a caption or a sound effect, named by page, panel and place.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    chapterId: str(),
+    lineKind: str(),
+    pageNumber: int(),
+    panelNumber: int(),
+    speakerId: str(),
+    sourceText: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMangaLineTranslation = defineObject({
+  apiName: "MangaLineTranslation",
+  displayName: "Manga Line Translation",
+  pluralDisplayName: "Manga Line Translations",
+  description: "The wording of one line in one language, with the digest of the source text it was made from.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    lineId: str(),
+    languageTag: str(),
+    translatedText: str(),
+    sourceTextSha256: str(),
+    translationSource: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMangaTerm = defineObject({
+  apiName: "MangaTerm",
+  displayName: "Manga Term",
+  pluralDisplayName: "Manga Terms",
+  description: "A name or word that is the same in every chapter of a language.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    languageTag: str(),
+    termText: str(),
+    usageNote: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMangaChapterEdition = defineObject({
+  apiName: "MangaChapterEdition",
+  displayName: "Manga Chapter Edition",
+  pluralDisplayName: "Manga Chapter Editions",
+  description: "The published pages of one chapter in one language. The default edition always exists; any other is optional and never holds the default one back.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    chapterId: str(),
+    languageTag: str(),
+    contentSha256: str(),
+    manifestCid: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
 export const linkContainsMangaPage = defineLink({
   apiName: "containsMangaPage",
   one: {
@@ -399,6 +564,144 @@ export const linkEvaluatesPerceptionAxis = defineLink({
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkWorkHasChapter = defineLink({
+  apiName: "mangaWorkHasChapter",
+  one: {
+    object: objMangaWork,
+    metadata: {
+      apiName: "chapters",
+      displayName: "chapters",
+      pluralDisplayName: "chapters",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaChapter,
+    metadata: {
+      apiName: "work",
+      displayName: "work",
+      pluralDisplayName: "work",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "workId",
+});
+
+export const linkChapterHasLine = defineLink({
+  apiName: "mangaChapterHasLine",
+  one: {
+    object: objMangaChapter,
+    metadata: {
+      apiName: "lines",
+      displayName: "lines",
+      pluralDisplayName: "lines",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaLine,
+    metadata: {
+      apiName: "chapter",
+      displayName: "chapter",
+      pluralDisplayName: "chapter",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "chapterId",
+});
+
+export const linkLineHasTranslation = defineLink({
+  apiName: "mangaLineHasTranslation",
+  one: {
+    object: objMangaLine,
+    metadata: {
+      apiName: "translations",
+      displayName: "translations",
+      pluralDisplayName: "translations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaLineTranslation,
+    metadata: {
+      apiName: "line",
+      displayName: "line",
+      pluralDisplayName: "line",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "lineId",
+});
+
+export const linkLocaleHasTranslation = defineLink({
+  apiName: "mangaLocaleHasTranslation",
+  one: {
+    object: objMangaLocale,
+    metadata: {
+      apiName: "lineTranslations",
+      displayName: "lineTranslations",
+      pluralDisplayName: "lineTranslations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaLineTranslation,
+    metadata: {
+      apiName: "locale",
+      displayName: "locale",
+      pluralDisplayName: "locale",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "languageTag",
+});
+
+export const linkChapterHasEdition = defineLink({
+  apiName: "mangaChapterHasEdition",
+  one: {
+    object: objMangaChapter,
+    metadata: {
+      apiName: "editions",
+      displayName: "editions",
+      pluralDisplayName: "editions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaChapterEdition,
+    metadata: {
+      apiName: "chapterOfEdition",
+      displayName: "chapterOfEdition",
+      pluralDisplayName: "chapterOfEdition",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "chapterId",
+});
+
+export const linkLocaleHasEdition = defineLink({
+  apiName: "mangaLocaleHasEdition",
+  one: {
+    object: objMangaLocale,
+    metadata: {
+      apiName: "chapterEditions",
+      displayName: "chapterEditions",
+      pluralDisplayName: "chapterEditions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMangaChapterEdition,
+    metadata: {
+      apiName: "localeOfEdition",
+      displayName: "localeOfEdition",
+      pluralDisplayName: "localeOfEdition",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "languageTag",
 });
 
 export const linkToRepositoryAnchor = defineLink({
@@ -534,6 +837,27 @@ export const actionEvaluatePerceptionAxis = defineCreateObjectAction({
     axisName: reqStr(),
     thresholdScore: reqDbl(),
     lastEvaluatedTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishMangaChapterEdition = defineCreateObjectAction({
+  objectType: objMangaChapterEdition,
+  apiName: "publish-manga-chapter-edition",
+  displayName: "Publish Manga Chapter Edition",
+  description: "Publish the checked pages of one chapter in one of the languages defined in locales.mts.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    chapterId: reqStr(),
+    languageTag: reqChoice(DEFINITION.locales.map((l) => l.tag)),
+    contentSha256: reqStr(),
+    manifestCid: reqStr(),
+    publishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
