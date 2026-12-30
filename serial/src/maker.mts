@@ -49,13 +49,14 @@ const SCRIPT = obj({
 const SFX_SIZE: Record<string, number> = { small: 58, medium: 88, large: 130 };
 
 /** The writer's answer in the form the studio takes. */
+/** Dots are dropped from sounds: the lettering font draws them as triangles. */
 export function chapterOf(b: Bible, number: number, s: any): Chapter {
   const panel = (q: any): Panel => ({
     cast: q.cast, shot: String(q.shot).trim(),
     ...(q.needs?.length ? { needs: q.needs } : {}),
     ...(q.fx && q.fx !== 'none' ? { fx: q.fx } : {}),
     ...(q.balloons.length ? { balloons: q.balloons.map((t: any): Balloon => ({ kind: t.kind, text: String(t.text).trim(), ...(t.from && t.from !== 'narration' && t.kind !== 'caption' ? { from: t.from } : {}) })) } : {}),
-    ...(q.sfx.length ? { sfx: q.sfx.map((f: any, i: number) => ({ text: f.text, at: [i ? 0.25 : 0.7, i ? 0.3 : 0.75] as const, size: SFX_SIZE[f.size] ?? 88, rotate: -8 })) } : {}),
+    ...(q.sfx.length ? { sfx: q.sfx.map((f: any, i: number) => ({ text: String(f.text).replace(/…+/g, ''), at: [i ? 0.25 : 0.7, i ? 0.3 : 0.75] as const, size: SFX_SIZE[f.size] ?? 88, rotate: -8 })) } : {}),
   });
   return { id: `${b.seriesId}-${String(number).padStart(3, '0')}`, number, title: s.title.trim(), logline: s.logline.trim(), pages: s.pages.map((p: any, i: number) => ({ layout: p.layout, panels: p.panels.map(panel), ...(i === 0 ? { title: true } : {}), ...(i === s.pages.length - 1 ? { end: true } : {}) })) };
 }
