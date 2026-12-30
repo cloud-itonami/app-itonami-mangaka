@@ -23,7 +23,7 @@ test('a drawing in which a character looks different is refused', () => {
   const p = (who: string, shot = 'smile, upper body') => ({ cast: [who], shot });
   assert.deepEqual(lookFindings(p('gen'), { dark_skin: 0.4 }), ['Gen has dark skin']); assert.deepEqual(lookFindings(p('gen'), { dark_skin: 0.1 }), []);
   assert.deepEqual(lookFindings(p('kai'), { striped_scarf: 0.6, white_coat: 0.5 }), ['Kai wears another coat']); assert.match(lookFindings(p('kai'), { plaid_scarf: 0.6, striped_scarf: 0.2 }).join(), /another scarf/);
-  assert.match(lookFindings(p('kai'), {}).join(), /no stripes/); assert.deepEqual(lookFindings(p('kai', 'close-up of face'), {}), []); assert.deepEqual(lookFindings(p('kai'), { striped_scarf: 0.5 }), []);
+  assert.deepEqual(lookFindings(p('kai'), {}), []); assert.deepEqual(lookFindings(p('kai'), { striped_scarf: 0.5 }), []);
 });
 test('the answer of the writer becomes a chapter that keeps the rules, or is sent back', () => {
   const s = { title: '題', logline: '話', pages: [{ layout: 'splash', panels: [{ cast: ['kai'], shot: 'x', balloons: [], sfx: [], fx: 'none' }] }, { layout: 'light3', panels: [{ cast: [], shot: 'y', balloons: [{ kind: 'speech', text: 'やあ', from: 'kai' }, { kind: 'caption', text: '夜', from: 'narration' }], sfx: [{ text: 'カッ', size: 'large' }], fx: 'flash' }] }] };

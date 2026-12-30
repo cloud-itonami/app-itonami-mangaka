@@ -72,14 +72,13 @@ export function pictureFindings(p: Panel, t: Tags): string[] {
   return out;
 }
 
-/** What of a character's fixed look the tagger can tell. It is unsure about shades of grey, so the reviewer looks too. */
+/** What of a character's fixed look the tagger can tell. It often misses the stripes of a scarf that has them, so only the reviewer judges those. */
 export function lookFindings(p: Panel, t: Tags): string[] {
-  const v = (...k: string[]) => Math.max(0, ...k.map((x) => t[x] ?? 0)), out: string[] = [], who = p.cast[0], small = /from behind|tiny figure|very wide shot|silhouette|extreme close-up|close-up/.test(p.shot);
+  const v = (...k: string[]) => Math.max(0, ...k.map((x) => t[x] ?? 0)), out: string[] = [], who = p.cast[0];
   if (who === 'gen' && v('dark_skin', 'dark-skinned_male', 'tan') > 0.25) out.push('Gen has dark skin');
   if (who === 'kai') {
     if (v('white_coat', 'open_coat') > 0.3) out.push('Kai wears another coat');
     if (v('plaid_scarf', 'white_scarf', 'black_scarf', 'checkered_scarf') > Math.max(0.35, v('striped_scarf'))) out.push('Kai wears another scarf');
-    if (!small && v('striped_scarf') < 0.12) out.push('no stripes on the scarf of Kai');
   }
   return out;
 }

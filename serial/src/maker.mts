@@ -22,6 +22,7 @@ import type { Balloon, Bible, Chapter, Panel } from './types.mts';
 /** Chapters kept ready. With two, one is still left on the day the other one is published. */
 export const STOCK = 2;
 const SCRIPT_TRIES = 6, PAGE_ROUNDS = 10, SAME_PANEL = 3;
+const TAGS = 'The picture model knows Danbooru tags, not sentences: name things with common tags (stuffed animal, stuffed whale, boat, pier, umbrella, envelope), put the most important thing first, and raise it when it must be seen, as in (stuffed whale:1.3). It cannot draw rare objects, exact mechanisms, a thing that is half hidden, or two things that touch in a special way.';
 const LAYOUTS_OPEN = Object.keys(LAYOUT_COUNTS).filter((k) => k !== 'splash');
 
 export interface Making {
@@ -76,6 +77,7 @@ export function makerFindings(b: Bible, c: Chapter, earlier: Chapter[]): string[
 const RULES = `Form:
 - 11 pages (10 to 12). Page 1 is the title page: layout "splash", one panel, no balloons, no sounds. Never use "splash" again. Never the same layout twice in a row; use at least 8 different ones.
 - Layouts and their number of panels, in right-to-left reading order: ${LAYOUTS_OPEN.map((k) => `${k} ${LAYOUT_COUNTS[k]}`).join(', ')}. The first panel of open4, run4, hero3, memory4, light3 and the last of talk4, tall4, beats4, memory4, close4 are the big ones. run4 suits running, light3 the moment the lighthouse lights up, memory4 a memory.
+- ${TAGS} The lost thing must be something it draws well at first sight, because it comes back in many panels; always name it with the same tags.
 - cast: nobody or exactly one character per panel. The picture model cannot draw two people who look right, so conversations are cut from face to face.
 - shot: 20 to 300 characters of English image tags separated by commas: what the character does, expression, how close, camera angle, place, light. Do not describe hair, clothes or age: the fixed look is added. A panel without a character starts with "no humans" and shows one simple thing or a landscape the model can draw without error. Avoid tricky hands, several objects handled at once, written words, clocks that must show an exact time, and mirrors. Say "upper body", "portrait" or "full body"; use "extreme close-up" at most once. No shot is repeated.
 - Balloons: Japanese for readers from 10 up, natural spoken language. At most 2 per panel, at most 32 characters each, in at most 4 lines of at most 13 characters, broken with a newline where a reader would pause. Clock times in kanji (十七時四十二分). No Latin letters, no Arabic digits. "from" is who says it, "narration" for captions. A speaker does not have to be in the picture.
@@ -105,7 +107,8 @@ async function writeScript(b: Bible, m: Making, earlier: Chapter[], say: Ask): P
 // ---- Pages -----------------------------------------------------------------------------------------------------
 export interface Fix { panel: number; serious: boolean; why: string; fix: 'redraw' | 'shot' | 'words' | 'move'; shot: string; words: string; balloon: number; x: number; y: number }
 const FIXES = obj({ problems: list(obj({ panel: { type: 'integer' }, serious: { type: 'boolean' }, why: str, fix: { type: 'string', enum: ['redraw', 'shot', 'words', 'move'] }, shot: str, words: str, balloon: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } })) });
-const HOW = `For each problem choose one fix:
+const HOW = `${TAGS}
+For each problem choose one fix:
 - "redraw": the shot text is right, this drawing is not. Another one is drawn.
 - "shot": the shot text leads the model astray. Give a better one in "shot" (English image tags, 20 to 300 characters, no hair, clothes or age, one character at most, "no humans" when nobody is in it).
 - "words": give the whole new text of the balloon in "words" and its number, from 1, in "balloon" (Japanese, at most 32 characters, lines of at most 13 characters broken with a newline).
