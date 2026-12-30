@@ -44,8 +44,9 @@ const COMFY = 'http://127.0.0.1:8188', up = () => fetch(`${COMFY}/system_stats`,
 /** The painter is started only when something has to be drawn, and put back to rest if this run woke it. */
 async function painter() {
   if (await up()) return;
-  const free = Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))![1]) / 1048576;
-  if (free < 16) throw new Error(`gad has ${free.toFixed(0)} GiB of memory free; drawing needs 16`);
+  const free = () => Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))![1]) / 1048576;
+  // Other work on gad goes first: wait up to 40 minutes for room.
+  for (let i = 0; free() < 16; i++) { if (i >= 80) throw new Error(`gad has ${free().toFixed(0)} GiB of memory free; drawing needs 16`); if (i === 0) status('drawing', `waiting for memory: ${free().toFixed(0)} of 16 GiB free`); await new Promise((r) => setTimeout(r, 30_000)); }
   execFileSync('systemctl', ['start', 'comfyui']); started = true;
   for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 3000)); if (await up()) return; }
   throw new Error('ComfyUI does not answer');
@@ -69,8 +70,12 @@ try {
       const j = panelJob(b, c, pi, i, a);
       // The name covers prompt and seed: a changed script is drawn again, an unchanged one never is.
       const id = createHash('sha256').update(JSON.stringify(j)).digest('hex').slice(0, 10), file = `pictures/${key}-a${a}-${id}.png`, path = join(job, file);
-      if (!existsSync(path)) await painter();
-      const r = await draw(COMFY, j, path);
+      // When memory runs short gad stops the painter first. Then wait for room and draw the same picture again.
+      let r: Awaited<ReturnType<typeof draw>> | undefined;
+      for (let t = 0; !r; t++) {
+        if (!existsSync(path)) await painter();
+        try { r = await draw(COMFY, j, path); } catch (e) { if (t >= 3 || await up()) throw e; console.log(key, `a${a}`, 'the painter was stopped; once more'); }
+      }
       const tagFile = path.replace(/png$/, 'json');
       if (!existsSync(tagFile)) writeFileSync(tagFile, JSON.stringify(await look(path)));
       const tags = JSON.parse(readFileSync(tagFile, 'utf8')) as Tags;

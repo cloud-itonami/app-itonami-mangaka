@@ -48,8 +48,7 @@ const SCRIPT = obj({
 });
 const SFX_SIZE: Record<string, number> = { small: 58, medium: 88, large: 130 };
 
-/** The writer's answer in the form the studio takes. */
-/** Dots are dropped from sounds: the lettering font draws them as triangles. */
+/** The writer's answer in the form the studio takes. Dots are dropped from sounds: the lettering font draws them as triangles. */
 export function chapterOf(b: Bible, number: number, s: any): Chapter {
   const panel = (q: any): Panel => ({
     cast: q.cast, shot: String(q.shot).trim(),
