@@ -2,7 +2,7 @@
 type P = [number, number];
 interface In {
   polys: P[][]; images: string[]; panels: any[]; title: null | { series: string; chapter: string; number: string; note: string };
-  end: boolean; scale: number; seed: number; faces: null | [number, number, number, number][][];
+  end: boolean; avoid: boolean; scale: number; seed: number; faces: null | [number, number, number, number][][];
   letters: { horizontal: boolean; size: Record<string, number>; upper: boolean; maxLine: number; end: string };
 }
 declare const PAGE: In;
@@ -19,7 +19,7 @@ declare const PAGE: In;
   const pts = (p: P[]) => p.map((q) => q.join(',')).join(' ');
   await Promise.all(['400 40px Dialogue', '400 40px Loud', '400 40px Sfx', '900 40px Caption'].map((f) => document.fonts.load(f, 'あア漢!')));
   const defs = el('defs', {});
-  const faces: { panel: number; x: number; y: number; w: number; h: number }[] = [], across = PAGE.letters.horizontal;
+  const faces: { panel: number; x: number; y: number; w: number; h: number }[] = [], across = PAGE.letters.horizontal, settled = across || PAGE.avoid;
   const report: any = { panels: [], balloons: [], fonts: [...document.fonts].filter((f) => f.status === 'loaded').length };
 
   // 1. Pictures, clipped to their panels and printed with a dot screen.
@@ -109,7 +109,7 @@ declare const PAGE: In;
   const within = (poly: P[], r: Rect) => { let n = 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if (inside(poly, r.x + ((i + 0.5) / 8) * r.w, r.y + ((j + 0.5) / 8) * r.h)) n++; return n / 64; };
   const sounds: Rect[] = [];
   /** The best place for a w x h box in a panel, near (x0, y0). */
-  const settle = (poly: P[], w: number, h: number, x0: number, y0: number, prev: Rect | null, need: number) => {
+  const settle = (poly: P[], w: number, h: number, x0: number, y0: number, prev: Rect | null, need: number, quiet = 0) => {
     const v = seenBox(poly); let best = { x: x0, y: y0, cost: Infinity };
     for (let gy = 0; gy <= 24; gy++) for (let gx = 0; gx <= 24; gx++) {
       const x = v.x + w / 2 + 12 + (gx / 24) * Math.max(0, v.w - w - 24), y = v.y + h / 2 + 12 + (gy / 24) * Math.max(0, v.h - h - 24), r = { x: x - w / 2, y: y - h / 2, w, h };
@@ -121,6 +121,7 @@ declare const PAGE: In;
       for (const o of sounds) cost += over(r, o) * 5;
       // Read from right to left and down: a later balloon is never to the right of and above an earlier one.
       if (prev && x > prev.x + prev.w / 2 && y < prev.y + prev.h) cost += 60_000;
+      if (quiet && cost < best.cost) cost += busy(x, y, w, h) * quiet;
       if (cost < best.cost) best = { x, y, cost };
     }
     return best;
@@ -138,7 +139,7 @@ declare const PAGE: In;
     go(0, n, [], 0); return (best as { lines: string[] } | null)?.lines ?? null;
   };
   // 4. Sound effects, under the balloons.
-  if (across) for (const [i, poly] of PAGE.polys.entries()) for (const f of PAGE.panels[i].sfx ?? []) {
+  if (settled) for (const [i, poly] of PAGE.polys.entries()) for (const f of PAGE.panels[i].sfx ?? []) {
     const b = box(poly), v = seenBox(poly), d = div(f.text, { left: '0', top: '0', fontSize: `${f.size}px`, transform: `translate(-50%,-50%) rotate(${f.rotate ?? 0}deg) skewX(-6deg)` }, `sfx${f.invert ? ' inv' : ''}`);
     let size = f.size, w = 0, h = 0, at = { x: 0, y: 0, cost: Infinity };
     for (let z = f.size; z >= Math.max(30, f.size * 0.55); z -= 4) {
@@ -180,6 +181,10 @@ declare const PAGE: In;
     const hits = (x: number, y: number) => placed.reduce((m, o) => m + Math.max(0, Math.min(x + w / 2, o.x + o.w / 2) - Math.max(x - w / 2, o.x - o.w / 2)) * Math.max(0, Math.min(y + h / 2, o.y + o.h / 2) - Math.max(y - h / 2, o.y - o.h / 2)), 0);
     let at: P;
     if (spot) at = [spot.x, spot.y];
+    else if (PAGE.avoid) {
+      const before = bi ? placed.at(-1)! : null, [px0, py0] = q.at ?? (bi ? [0.15, 0.6] : [0.85, 0.22]);
+      const o = settle(poly, w, h, b.x + px0 * b.w, b.y + py0 * b.h, before ? { x: before.x - before.w / 2, y: before.y - before.h / 2, w: before.w, h: before.h } : null, 0.94, 40); at = [o.x, o.y];
+    }
     else if (q.at) at = fit(b.x + q.at[0] * b.w, b.y + q.at[1] * b.h);
     else {
       const mx = w / 2 + 12, my = h / 2 + 12, early = bi === 0;
@@ -191,7 +196,7 @@ declare const PAGE: In;
     const attr = { fill: '#fff', stroke: '#000', 'stroke-width': q.kind === 'shout' ? 4 : 3, 'stroke-linejoin': 'round' };
     if (caption) el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, ...attr, 'stroke-width': 2.4 });
     else {
-      const rx = w / 2, ry = h / 2, tail = q.tail ? [b.x + q.tail[0] * b.w, b.y + q.tail[1] * b.h] as P : null, N = 72, out: P[] = [];
+      const rx = w / 2, ry = h / 2, mouth = PAGE.avoid && q.own ? faces.filter((f) => f.panel === i).sort((m, n) => n.w * n.h - m.w * m.h)[0] : null, tail = PAGE.avoid ? (mouth ? [mouth.x + mouth.w / 2, mouth.y + mouth.h * 0.8] as P : null) : q.tail ? [b.x + q.tail[0] * b.w, b.y + q.tail[1] * b.h] as P : null, N = 72, out: P[] = [];
       const ta = tail ? Math.atan2((tail[1] - y) / ry, (tail[0] - x) / rx) : null;
       for (let n = 0; n < N; n++) {
         const a = (n / N) * 2 * Math.PI, sup = 2.35, ca = Math.cos(a), sa = Math.sin(a);
@@ -204,7 +209,7 @@ declare const PAGE: In;
             const x1 = x + ca * rx * m, y1 = y + sa * ry * m;
             let len = Math.min(1, 62 / Math.hypot(tail![0] - x1, tail![1] - y1));
             // A tail stops before it reaches a face.
-            if (across) while (len > 0.02 && faces.some((f) => { const tx = x1 + (tail![0] - x1) * len, ty = y1 + (tail![1] - y1) * len; return tx > f.x - 4 && tx < f.x + f.w + 4 && ty > f.y - 4 && ty < f.y + f.h + 4; })) len *= 0.85;
+            if (settled) while (len > 0.02 && faces.some((f) => { const tx = x1 + (tail![0] - x1) * len, ty = y1 + (tail![1] - y1) * len; return tx > f.x - 4 && tx < f.x + f.w + 4 && ty > f.y - 4 && ty < f.y + f.h + 4; })) len *= 0.85;
             const t: any = [x + ca * rx * m + (tail![0] - (x + ca * rx * m)) * len, y + sa * ry * m + (tail![1] - (y + sa * ry * m)) * len]; t.tail = true; out.push(t); continue;
           }
         }
@@ -215,7 +220,7 @@ declare const PAGE: In;
         const ex = x + Math.cos(ta!) * rx, ey = y + Math.sin(ta!) * ry; el('circle', { cx: ex + (tail[0] - ex) * t, cy: ey + (tail[1] - ey) * t, r, ...attr });
       }
     }
-    report.balloons.push({ panel: i, kind: q.kind, text: q.text, size, x: x - w / 2, y: y - h / 2, w, h, tw, th, ...(across ? { lines: lines.split('\n').length, inPanel: within(poly, { x: x - w / 2, y: y - h / 2, w, h }) } : {}) });
+    report.balloons.push({ panel: i, kind: q.kind, text: q.text, size, x: x - w / 2, y: y - h / 2, w, h, tw, th, ...(settled ? { lines: lines.split('\n').length, inPanel: within(poly, { x: x - w / 2, y: y - h / 2, w, h }) } : {}) });
   }
   if (PAGE.title) {
     const t = div(PAGE.title.series, {}, 'title');

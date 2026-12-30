@@ -11,6 +11,8 @@ export interface Balloon {
   /** Where the tail points, 0..1 in the panel. Never drawn for captions. */
   tail?: Point;
   size?: number;
+  /** Who speaks. From the fixed looks on, the tail is pointed at this character's face when they are in the panel. */
+  from?: string;
 }
 export interface Sfx { text: string; at: Point; size: number; rotate?: number; vertical?: boolean; invert?: boolean }
 export interface Panel {

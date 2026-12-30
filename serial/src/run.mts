@@ -1,6 +1,6 @@
 /**
  * The Mangaka runner on the 21mbp host. launchd calls `tick` every hour; the first chapters come out at launch, then one a week.
- * It takes the next reviewed chapter in series/chapters (NNN.json with NNN.picks.json); with none left it waits and says so.
+ * It takes the next checked chapter: the first four from series/chapters, later ones from the maker's stock (maker.mts).
  *   node run.mts tick [--trigger schedule|manual]   next reviewed script -> draw and check -> publish -> post -> record
  *   node run.mts status | stop [reason] | start | withdraw <chapter id> | profile
  * Every step looks at what already exists before it acts, so a tick after a failure carries on where the last one ended.
@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHECKPOINT } from './comfy.mts';
 import { fontsOf } from './compose.mts';
 import { d1, putBytes, q, rawCid, sha256, type Db } from './store.mts';
+import { MADE_FROM } from './looks.mts';
 import { TAGGER } from './tagger.mts';
 import type { Bible, Chapter } from './types.mts';
 
@@ -53,44 +54,47 @@ const opt = (n: string, d: string) => { const i = process.argv.indexOf(n); retur
 const rel = process.env.MANGAKA_RELEASE ?? join(app, '..');
 export const P = { state: process.env.MANGAKA_STATE ?? join(homedir(), '.local/state/itonami-mangaka'), series: join(app, 'serial/series'), web: join(app, 'web/wrangler.jsonc'), pds: join(rel, 'yataverse'), l1: join(rel, 'apex'), west: join(rel, 'west'), wrangler: join(rel, 'tools/node_modules/.bin/wrangler') };
 export const GAD = 'gad', GAD_DIR = '/home/gad/.local/state/itonami-mangaka', GAD_NODE = '/opt/itonami-node-v22.23.3/bin/node';
-const stopFile = join(P.state, 'STOP'), stateFile = join(P.state, 'state.json');
+export const stopFile = join(P.state, 'STOP'), stateFile = join(P.state, 'state.json');
 export const load = <T,>(f: string): T => JSON.parse(readFileSync(f, 'utf8'));
 export const store = (f: string, v: unknown) => { writeFileSync(`${f}.part`, JSON.stringify(v, null, 1)); renameSync(`${f}.part`, f); };
 export const log = (s: string) => console.log(`${new Date().toISOString()} ${s}`);
 export const run = (cmd: string, args: string[], timeout = 300_000, cwd?: string) => new Promise<string>((ok, no) => execFile(cmd, args, { timeout, cwd, maxBuffer: 1 << 26 }, (e, out, err) => (e ? no(Object.assign(new Error(`${cmd.split('/').pop()} ${args[0]?.split('/').pop()}: ${e.killed ? `no answer in ${timeout / 1000} s. ` : ''}${(err || out || e.message).replace(/Pseudo-terminal.*\n/, '').slice(-400)}`), { code: (e as any).code })) : ok(out))));
 export const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ConnectionAttempts=6', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=8'];
 export const ssh = (cmd: string, timeout?: number) => run('ssh', [...SSH, GAD, cmd], timeout);
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const chapterFile = (id: string) => { const own = join(P.state, 'chapters', `${id}.json`), shipped = join(P.series, 'chapters', `${id.slice(-3)}.json`); return existsSync(own) ? own : shipped; };
 const picksFile = (id: string) => join(P.series, 'chapters', `${id.slice(-3)}.picks.json`);
-class Blocked extends Error {}
-class Working extends Error {}
-class Waiting extends Error {}
+export class Blocked extends Error {}
+export class Working extends Error {}
+export class Waiting extends Error {}
 
 /** The program on gad keeps the folder layout of this repository, because it reads the languages from the ontology too. */
 export async function sendProgram() {
-  await ssh(`mkdir -p ${GAD_DIR}/app/serial/src ${GAD_DIR}/app/osdk`);
+  await ssh(`mkdir -p ${GAD_DIR}/app/serial/src ${GAD_DIR}/app/serial/series ${GAD_DIR}/app/osdk`);
   await run('rsync', ['-a', '--delete', '-e', `ssh ${SSH.join(' ')}`, here, `${GAD}:${GAD_DIR}/app/serial/src/`]);
   await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(app, 'osdk/locales.mts'), `${GAD}:${GAD_DIR}/app/osdk/`]);
+  await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(P.series, 'looks.json'), `${GAD}:${GAD_DIR}/app/serial/series/`]);
 }
 
-async function draw(a: Active, b: Bible, c: Chapter) {
-  const dir = `${GAD_DIR}/jobs/${a.id}`, local = join(P.state, 'chapters', a.id);
+/** Runs the studio on gad for one chapter and brings the pages and the report here. An order that is already done or under way is not started twice. */
+export async function studio(id: string, b: Bible, c: Chapter, o: { round: number; picks?: string; from?: Record<string, number>; ticket?: string }): Promise<{ outcome: 'done' | 'blocked'; detail: string }> {
+  const dir = `${GAD_DIR}/jobs/${id}`, local = join(P.state, 'chapters', id);
   mkdirSync(join(local, 'pages'), { recursive: true });
   store(join(local, 'bible.json'), b); store(join(local, 'chapter.json'), c);
   const same = sha256(readFileSync(join(local, 'chapter.json'))) + sha256(readFileSync(join(local, 'bible.json')));
-  const remote = async () => { const t = await ssh(`cat ${dir}/status.json 2>/dev/null; echo; cat ${dir}/chapter.json ${dir}/bible.json 2>/dev/null | wc -c; [ -f ${dir}/chapter.json ] && sha256sum ${dir}/chapter.json ${dir}/bible.json | cut -c1-64 | tr -d '\\n'`); const [s, ...r] = [t.slice(0, t.lastIndexOf('}') + 1), t]; return { status: s ? JSON.parse(s) : null, same: r[0]!.trim().endsWith(same) }; };
+  const remote = async () => { const t = await ssh(`cat ${dir}/status.json 2>/dev/null; echo; cat ${dir}/chapter.json ${dir}/bible.json 2>/dev/null | wc -c; [ -f ${dir}/chapter.json ] && sha256sum ${dir}/chapter.json ${dir}/bible.json | cut -c1-64 | tr -d '\\n' || true`); const [s, ...r] = [t.slice(0, t.lastIndexOf('}') + 1), t]; const status = s ? JSON.parse(s) : null; return { status, same: r[0]!.trim().endsWith(same) && (!o.ticket || status?.ticket === o.ticket) }; };
   let st = await remote();
-  if (!(st.same && st.status?.outcome === 'done')) {
+  if (!(st.same && (st.status?.outcome === 'done' || (o.ticket && st.status?.outcome === 'blocked')))) {
     await ssh(`mkdir -p ${dir}`);
     if (!(st.same && ['drawing', 'printing'].includes(st.status?.outcome) && await ssh(`kill -0 ${Number(st.status.pid)} && echo up || true`).then((x) => x.includes('up')))) {
       await sendProgram();
-      const picks = picksFile(a.id);
-      await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(local, 'chapter.json'), join(local, 'bible.json'), ...(existsSync(picks) ? [picks] : []), `${GAD}:${dir}/`]);
-      if (existsSync(picks)) await ssh(`mv ${dir}/${a.id.slice(-3)}.picks.json ${dir}/picks.json`);
-      await ssh(`cd ${GAD_DIR} && rm -f ${dir}/status.json && setsid nohup ${GAD_NODE} --experimental-strip-types --no-warnings app/serial/src/studio.mts ${dir} --round ${a.round} > ${dir}/log.txt 2>&1 < /dev/null &`);
-      log(`drawing started on gad, round ${a.round}`);
+      if (o.from) store(join(local, 'from.json'), o.from);
+      const picks = o.picks && existsSync(o.picks) ? o.picks : null;
+      await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(local, 'chapter.json'), join(local, 'bible.json'), ...(o.from ? [join(local, 'from.json')] : []), ...(picks ? [picks] : []), `${GAD}:${dir}/`]);
+      if (picks) await ssh(`mv ${dir}/${id.slice(-3)}.picks.json ${dir}/picks.json`);
+      await ssh(`cd ${GAD_DIR} && rm -f ${dir}/status.json && setsid nohup ${GAD_NODE} --experimental-strip-types --no-warnings app/serial/src/studio.mts ${dir} --round ${o.round}${o.ticket ? ` --ticket ${o.ticket}` : ''} > ${dir}/log.txt 2>&1 < /dev/null &`);
+      log(`${id}: the studio on gad has started, round ${o.round}`);
     }
     for (const end = Date.now() + WAIT_MS; ; ) {
       await sleep(20_000);
@@ -102,9 +106,37 @@ async function draw(a: Active, b: Bible, c: Chapter) {
   }
   if (st.status.outcome === 'failed') throw new Error(`studio: ${st.status.detail}`);
   await run('rsync', ['-a', '--delete', '-e', `ssh ${SSH.join(' ')}`, `${GAD}:${dir}/pages/`, join(local, 'pages/')], 300_000).catch((e) => { if (st.status.outcome === 'done') throw e; });
-  if (st.status.outcome === 'blocked') throw new Blocked(st.status.detail);
-  await run('scp', ['-q', ...SSH, `${GAD}:${dir}/report.json`, join(local, 'report.json')]);
+  if (st.status.outcome === 'done') await run('scp', ['-q', ...SSH, `${GAD}:${dir}/report.json`, join(local, 'report.json')]);
+  return { outcome: st.status.outcome, detail: st.status.detail };
 }
+
+async function draw(a: Active, b: Bible, c: Chapter) {
+  // A chapter from the maker was drawn, checked and reviewed before it came into stock.
+  if (c.number >= MADE_FROM) { stocked(c.id); return; }
+  const r = await studio(a.id, b, c, { round: a.round, picks: picksFile(a.id) });
+  if (r.outcome === 'blocked') throw new Blocked(r.detail);
+}
+
+/** What the maker signs off: this script, these pages, read as a whole and accepted. */
+export interface Made { chapterId: string; chapterSha256: string; pages: string[]; review: { by: string; at: string; accepted: true; notes: string }; rounds: number }
+export const madeFile = (id: string) => join(P.state, 'chapters', id, 'made.json');
+/** Throws unless the chapter in stock is exactly the one that was accepted. */
+export function stocked(id: string): Made {
+  const f = madeFile(id); if (!existsSync(f)) throw new Blocked(`${id} was not accepted by the maker`);
+  const m = load<Made>(f), dir = join(P.state, 'chapters', id), c = load<Chapter>(chapterFile(id)), pages = checkedPages(dir, c);
+  if (m.chapterId !== id || m.review?.accepted !== true || m.chapterSha256 !== sha256(readFileSync(chapterFile(id))) || JSON.stringify(m.pages) !== JSON.stringify(pages.map((p) => p.sha256))) throw new Blocked(`${id} is not the chapter that was accepted`);
+  return m;
+}
+/** Is this chapter checked and ready to be published? */
+export function ready(id: string): boolean {
+  if (Number(id.slice(-3)) < MADE_FROM) return existsSync(chapterFile(id)) && existsSync(picksFile(id));
+  try { stocked(id); return true; } catch { return false; }
+}
+/** Checked chapters that wait behind the last published one. */
+export function stockAfter(seriesId: string, last: number): string[] {
+  const out: string[] = []; for (let n = last + 1; ; n++) { const id = `${seriesId}-${String(n).padStart(3, '0')}`; if (!ready(id)) return out; out.push(id); }
+}
+export const makingFile = join(P.state, 'making.json');
 
 /** The pages in hand are exactly the ones that passed the check. */
 export function checkedPages(dir: string, c: Chapter): { bytes: Buffer; cid: string; sha256: string }[] {
@@ -191,12 +223,12 @@ export function runRows(rows: Run[]): string {
 }
 
 /** One writer at a time on this host: a tick or an edition. Returns how to let go, or null while another one works. */
-export function takeLock(): (() => void) | null {
+export function takeLock(name = 'tick.lock'): (() => void) | null {
   mkdirSync(join(P.state, 'chapters'), { recursive: true });
-  const lock = join(P.state, 'tick.lock');
+  const lock = join(P.state, name);
   try { writeFileSync(lock, String(process.pid), { flag: 'wx' }); } catch {
     const pid = Number(readFileSync(lock, 'utf8')); let up = false;
-    try { up = /(?:run|edition)\.mts/.test(execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' })); } catch { /* gone */ }
+    try { up = /(?:run|edition|maker)\.mts/.test(execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' })); } catch { /* gone */ }
     if (up) { log(`another run is active (pid ${pid})`); return null; }
     writeFileSync(lock, String(process.pid));
   }
@@ -213,7 +245,7 @@ async function tick(trigger: string): Promise<number> {
     if (what === 'new') {
       const rows = await db.run('SELECT id, number, title, logline FROM chapter ORDER BY number'), number = Math.max(0, ...rows.map((r) => r.number)) + 1, id = `${b.seriesId}-${String(number).padStart(3, '0')}`;
       chapterId = id;
-      if (!existsSync(chapterFile(id)) || !existsSync(picksFile(id))) throw new Waiting(`no reviewed script for ${id}`);
+      if (!ready(id)) throw new Waiting(`no checked chapter for ${id}`);
       s.active = { id, step: 'draw', round: 0, startedAt }; save();
     }
     if (what === 'new' || what === 'resume') {
@@ -227,6 +259,8 @@ async function tick(trigger: string): Promise<number> {
       }
       outcome = 'published'; detail = `${a.id} ${a.postUri ?? ''}`.trim();
     }
+    // The health page says so when the maker is stuck, long before the stock runs out.
+    if (outcome === 'idle' && existsSync(makingFile)) { const m = load<any>(makingFile); if (m.blocked) { outcome = 'blocked'; detail = `production: ${m.id}: ${m.blocked}`.slice(0, 500); } }
   } catch (e) {
     const a = s.active; outcome = e instanceof Blocked ? 'blocked' : e instanceof Working ? 'working' : e instanceof Waiting ? 'waiting' : 'failed'; detail = `${a && a.step !== 'done' ? a.step : 'script'}: ${(e as Error).message}`.slice(0, 500);
     if (a && a.step !== 'done') { a.note = detail; if (e instanceof Blocked && a.step === 'draw' && a.round < MAX_ROUNDS - 1) a.round++; save(); }
