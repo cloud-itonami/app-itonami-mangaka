@@ -145,14 +145,16 @@ export function applyFixes(b: Bible, m: Making, page: number, fixes: Fix[], used
   for (const f of fixes.filter((x) => x.serious)) {
     const q = m.chapter!.pages[page]?.panels[f.panel - 1], key = `${page + 1}-${f.panel}`; if (!q) continue;
     const before = structuredClone(q), balloon = q.balloons?.[f.balloon - 1];
-    let kind = f.fix; if (kind === 'redraw' && (m.refused[key]?.length ?? 0) >= SAME_PANEL && f.shot.trim().length >= 20) kind = 'shot';
+    // Text keeps clear of faces, so a move is only a wish. When it did not help once, another drawing has to.
+    let kind = f.fix; if (kind === 'move' && m.refused[key]?.some((w) => w.startsWith('balloon moved: '))) kind = 'redraw';
+    if (kind === 'redraw' && (m.refused[key]?.length ?? 0) >= SAME_PANEL && f.shot.trim().length >= 20) kind = 'shot';
     if (kind === 'shot' && f.shot.trim()) { q.shot = f.shot.trim(); if (f.needs?.length) q.needs = f.needs; else delete q.needs; if (/\bno humans\b/.test(q.shot)) q.cast = []; }
     else if (kind === 'words' && balloon && f.words.trim()) (balloon as any).text = f.words.trim();
     else if (kind === 'move' && balloon) (balloon as any).at = [Math.min(0.95, Math.max(0.05, f.x)), Math.min(0.95, Math.max(0.05, f.y))];
     else if (kind !== 'redraw' && kind !== 'shot') continue;
     if (scriptFindings(b, m.chapter!).length) { m.chapter!.pages[page]!.panels[f.panel - 1] = before; if (kind !== 'shot') continue; kind = 'redraw'; }
     if (kind === 'shot') m.from[key] = 0; else if (kind === 'redraw') m.from[key] = (used[key] ?? m.from[key] ?? 0) + 1;
-    if (kind === 'shot' || kind === 'redraw') (m.refused[key] ??= []).push(f.why.slice(0, 200));
+    if (kind !== 'words') (m.refused[key] ??= []).push(`${kind === 'move' ? 'balloon moved: ' : ''}${f.why.slice(0, 200)}`);
     n++; m.history.push(`round ${m.round} ${key} ${kind}: ${f.why.slice(0, 160)}`);
   }
   return n;
