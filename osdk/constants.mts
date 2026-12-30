@@ -44,7 +44,13 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "StoryboardArtifact": "entityId",
   "CharacterGraph": "entityId",
   "StyleRecipe": "entityId",
-  "PerceptionAxis": "entityId"
+  "PerceptionAxis": "entityId",
+  "MangaLocale": "entityId",
+  "MangaChapter": "entityId",
+  "MangaLine": "entityId",
+  "MangaLineTranslation": "entityId",
+  "MangaTerm": "entityId",
+  "MangaChapterEdition": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "publish-manga-work": {
@@ -65,6 +71,10 @@ export const ACTION_BINDINGS = {
   },
   "evaluate-perception-axis": {
     "objectType": "PerceptionAxis",
+    "primaryKey": "entityId"
+  },
+  "publish-manga-chapter-edition": {
+    "objectType": "MangaChapterEdition",
     "primaryKey": "entityId"
   }
 } as const;

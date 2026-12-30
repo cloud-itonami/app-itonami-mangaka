@@ -1,0 +1,82 @@
+{
+ "chapterId": "sanpun-okure-002",
+ "tag": "en-US",
+ "translationSource": "machine-translation",
+ "title": "The Forgotten Umbrella",
+ "logline": "A rainy evening. Gen never carries an umbrella, so Tsumugi searches the three-minute gap for the one he lost.",
+ "looked": {
+  "3-1": "the balloon was moved by hand to sit below the face"
+ },
+ "lines": {
+  "2-1-b0": "Even in the rain, the lighthouse is three minutes late.",
+  "2-2-b0": "It's really coming down.",
+  "2-2-s0": "FSSSHHH",
+  "2-3-b0": "Closing up, Tsumugi?",
+  "2-4-b0": "Gen! No umbrella again?!",
+  "3-1-b0": {
+   "text": "I only ever had the one, and I lost it long ago.",
+   "at": [
+    0.7,
+    0.84
+   ],
+   "tail": [
+    0.42,
+    0.44
+   ]
+  },
+  "3-2-b0": "Why not buy a new one?",
+  "3-3-b0": "My wife picked that one out for me.",
+  "3-4-b0": "I'll go find it!",
+  "3-4-s0": "DASH",
+  "4-1-s0": "SPLASH SPLASH",
+  "4-2-b0": "17:41",
+  "4-3-s0": "TMP TMP",
+  "4-4-b0": "Please, let me make it...!",
+  "5-1-b0": "The raindrops... They're frozen in midair.",
+  "5-2-s0": "HUSH",
+  "5-3-b0": "You came back.",
+  "5-4-b0": "The rain and the clouds held their breath.",
+  "6-1-b0": "It gets crowded in here on rainy days.",
+  "6-2-b0": "Umbrellas! Everywhere!",
+  "6-3-b0": "Well, everyone forgets umbrellas.",
+  "7-1-b0": "Gen's umbrella has to be in here.",
+  "7-2-b0": "What does it look like?",
+  "7-3-b0": "...I didn't ask.",
+  "7-4-b0": "Check the handles. People's habits leave their mark.",
+  "8-1-b0": "The day they walked home under one umbrella",
+  "8-2-b0": "A handle wrapped in rope",
+  "8-3-b0": "A sailor's knot, like at Gen's shop!",
+  "8-4-b0": "Found it!",
+  "8-4-s0": "GRAB",
+  "9-1-s0": "SNAP",
+  "9-2-b0": "One of the ribs is broken.",
+  "9-3-s0": "RUMBLE",
+  "9-4-b0": "Ten seconds left!",
+  "9-5-s0": "CLICK",
+  "10-1-s0": "FLASH",
+  "10-2-b0": "I fixed it! Look, Kai!",
+  "10-3-b0": "...See you soon.",
+  "11-1-b0": "Here. You forgot this.",
+  "11-2-b0": {
+   "text": "This is... Where did you find it?",
+   "at": [
+    0.24,
+    0.86
+   ],
+   "tail": [
+    0.5,
+    0.6
+   ]
+  },
+  "11-3-b0": "Welcome home.",
+  "11-4-b0": "That night, the walk home took three minutes longer."
+ },
+ "sourceSha256": "b9c46fb675dfd61cc2e130c7ea955a697bf809c5750b1029be3559640f7d29c1",
+ "review": {
+  "by": "claude-opus-5-6, separate session without the translator's notes",
+  "at": "2026-12-30T09:32:47.022Z",
+  "textSha256": "2447e1427064462f74531995260988424575825caf3c47fa60a09930dd135edd",
+  "verdict": "natural",
+  "notes": "I read the whole chapter and checked every line against the Japanese, the pictures and the glossary, and found no real problems. The plot facts carry through: the umbrella Gen's wife chose, the rope-wrapped handle, the broken rib and the ten-second limit. The voices fit, and the sound effects suit their panels. Two lines are slightly freer than the original but still work. 7-4 says \"people's habits\" where the Japanese means the habits of whoever lost the umbrella, which is clear from context. 11-4 says the walk took three minutes longer, where the Japanese says they walked slowly, and it keeps the three-minute echo."
+ }
+}

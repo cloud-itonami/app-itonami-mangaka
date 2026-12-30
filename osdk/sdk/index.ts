@@ -2,6 +2,7 @@ export {
   activateStyleRecipe,
   approveStoryboardArtifact,
   evaluatePerceptionAxis,
+  publishMangaChapterEdition,
   publishMangaWork,
   reworkMangaPage,
 } from './ontology/actions.js';
@@ -13,7 +14,13 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CharacterGraph,
   RepositoryAnchor,
+  MangaChapter,
+  MangaChapterEdition,
+  MangaLine,
+  MangaLineTranslation,
+  MangaLocale,
   MangaPage,
+  MangaTerm,
   MangaWork,
   SekaiShushuDomain,
   PerceptionAxis,

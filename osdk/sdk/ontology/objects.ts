@@ -1,6 +1,12 @@
 export { CharacterGraph } from './objects/CharacterGraph.js';
 export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { MangaChapter } from './objects/MangaChapter.js';
+export { MangaChapterEdition } from './objects/MangaChapterEdition.js';
+export { MangaLine } from './objects/MangaLine.js';
+export { MangaLineTranslation } from './objects/MangaLineTranslation.js';
+export { MangaLocale } from './objects/MangaLocale.js';
 export { MangaPage } from './objects/MangaPage.js';
+export { MangaTerm } from './objects/MangaTerm.js';
 export { MangaWork } from './objects/MangaWork.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
 export { PerceptionAxis } from './objects/PerceptionAxis.js';

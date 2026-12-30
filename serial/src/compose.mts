@@ -3,27 +3,35 @@ import { createHash } from 'node:crypto';
 import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { join } from 'node:path';
+import { defaultLocale, say, term, type MangaLocale } from '../../osdk/locales.mts';
 import { LAYOUTS, PAGE_H, PAGE_W } from './layouts.mts';
 import type { Bible, Chapter } from './types.mts';
 
 export const PAGE_SCALE = 1.6;
-export const FONTS = Object.freeze({
-  Dialogue: ['ShipporiAntiqueB1-Regular.ttf', 400], Loud: ['DelaGothicOne-Regular.ttf', 400],
-  Sfx: ['ReggaeOne-Regular.ttf', 400], Caption: ['ZenKakuGothicNew-Bold.ttf', 900],
-} as const);
+/** The typefaces of a language, by role; which ones is said in the ontology. */
+export const fontsOf = (l: MangaLocale = defaultLocale()) => l.lettering.fonts;
 export const BROWSER_IMAGE = 'mcr.microsoft.com/playwright:v1.56.0-noble';
+/** Set across instead of down: the title at the top, the chapter at the bottom left. */
+const HORIZONTAL = `
+.b{writing-mode:horizontal-tb;text-align:center;line-height:1.12;letter-spacing:0;font-weight:700}.b.shout{line-height:1.16;font-weight:400}.b.caption{line-height:1.3;letter-spacing:.01em}.sfx{letter-spacing:.01em}
+.title{writing-mode:horizontal-tb;left:0;right:0;top:58px;text-align:center;white-space:normal!important;font-size:92px;line-height:1.08;padding:0 60px;text-wrap:balance}
+.chapter{writing-mode:horizontal-tb;left:54px;bottom:64px;font-size:36px;padding:16px 26px;letter-spacing:.01em}.note{right:54px;bottom:64px;font:900 24px/1 Caption;background:#fff;border:2.4px solid #000;padding:12px 16px}`;
 const NUM = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 export const kanjiNumber = (n: number) => (n < 10 ? NUM[n]! : n < 100 ? `${n >= 20 ? NUM[Math.floor(n / 10)] : ''}十${n % 10 ? NUM[n % 10] : ''}` : String(n));
 
-export function pageHtml(b: Bible, c: Chapter, index: number, images: readonly string[]): string {
-  const page = c.pages[index]!, script = stripTypeScriptTypes(readFileSync(new URL('./compose-page.ts', import.meta.url), 'utf8'));
+/** A face in a picture, as parts of its width and height. */
+export type FaceBox = readonly [x: number, y: number, w: number, h: number];
+
+export function pageHtml(b: Bible, c: Chapter, index: number, images: readonly string[], locale: MangaLocale = defaultLocale(), faces?: readonly (readonly FaceBox[])[]): string {
+  const page = c.pages[index]!, script = stripTypeScriptTypes(readFileSync(new URL('./compose-page.ts', import.meta.url), 'utf8')), base = locale.tag === defaultLocale().tag, horizontal = locale.lettering.direction === 'horizontal-tb';
   const data = {
     polys: LAYOUTS[page.layout], panels: page.panels.map(({ shot: _s, cast: _c, ...p }) => p), images,
-    title: page.title ? { series: b.title, chapter: c.title, number: `第${kanjiNumber(c.number)}話` } : null, end: page.end === true, scale: PAGE_SCALE,
+    title: page.title ? { series: base ? b.title : term('series', locale.tag), chapter: c.title, number: say(locale, 'chapterNumber', { n: base ? kanjiNumber(c.number) : c.number }), note: say(locale, 'readingNote') } : null, end: page.end === true, scale: PAGE_SCALE,
     seed: createHash('sha256').update(`${c.id}/${index}`).digest().readUInt32LE(0),
+    letters: { horizontal, size: locale.lettering.size, upper: locale.lettering.upperCase, maxLine: locale.lettering.maxLine, end: say(locale, 'end') }, faces: faces ?? null,
   };
-  const faces = Object.entries(FONTS).map(([f, [file, weight]]) => `@font-face{font-family:${f};src:url(file:///fonts/${file});font-weight:${weight}}`).join('');
-  return `<!doctype html><html lang="ja"><meta charset="utf-8"><style>${faces}
+  const faceCss = Object.entries(fontsOf(locale)).map(([f, [file, weight]]) => `@font-face{font-family:${f};src:url(file:///fonts/${file});font-weight:${weight}}`).join('');
+  return `<!doctype html><html lang="${locale.tag}"><meta charset="utf-8"><style>${faceCss}
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:${PAGE_W * PAGE_SCALE}px;height:${PAGE_H * PAGE_SCALE}px;overflow:hidden;background:#fff}
 #stage{position:absolute;transform-origin:0 0;transform:scale(${PAGE_SCALE});width:${PAGE_W}px;height:${PAGE_H}px}canvas{position:absolute;left:0;top:0}
 svg,#text{position:absolute;inset:0;width:${PAGE_W}px;height:${PAGE_H}px;overflow:visible}#text>div{position:absolute;white-space:nowrap;color:#000}
@@ -31,7 +39,7 @@ svg,#text{position:absolute;inset:0;width:${PAGE_W}px;height:${PAGE_H}px;overflo
 .tcy{text-combine-upright:all}.sfx{font-family:Sfx;line-height:1;-webkit-text-stroke:.17em #fff;paint-order:stroke fill;letter-spacing:-.02em}.sfx.v{writing-mode:vertical-rl}.sfx.inv{color:#fff!important;-webkit-text-stroke-color:#000}
 .title{writing-mode:vertical-rl;right:44px;top:56px;font:400 104px/1 Loud;-webkit-text-stroke:20px #fff;paint-order:stroke fill;letter-spacing:.02em}
 .chapter{writing-mode:vertical-rl;left:54px;bottom:64px;font:900 40px/1 Caption;background:#000;color:#fff!important;padding:26px 14px;letter-spacing:.06em}
-.end{right:34px;bottom:30px;font:900 26px/1 Caption;background:#fff;border:2.4px solid #000;padding:9px 14px}</style>
+.end{right:34px;bottom:30px;font:900 26px/1 Caption;background:#fff;border:2.4px solid #000;padding:9px 14px}${horizontal ? HORIZONTAL : ''}</style>
 <canvas></canvas><div id="stage"><svg viewBox="0 0 ${PAGE_W} ${PAGE_H}"></svg><div id="text"></div></div>
 <script>const PAGE=${JSON.stringify(data).replace(/</g, '\\u003c')};</script><script>${script.replace(/<\/script/g, '<\\/script')}</script></html>`;
 }

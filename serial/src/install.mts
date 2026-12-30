@@ -45,7 +45,7 @@ function install() {
   const G = join(HOME, 'github'), self = fileURLToPath(new URL('../..', import.meta.url)), at = new Date().toISOString().replace(/[-:]|\..*/g, ''), tmp = join(ROOT, 'releases', `.${at}`), dir = join(ROOT, 'releases', at);
   mkdirSync(tmp, { recursive: true }); mkdirSync(STATE, { recursive: true });
   const commits = {
-    mangaka: pack(self, ['serial', 'web'], join(tmp, 'mangaka')),
+    mangaka: pack(self, ['serial', 'web', 'osdk/locales.mts'], join(tmp, 'mangaka')),
     yataverse: pack(join(G, 'network-awai/app-itonami-yataverse'), ['scripts', 'pds', 'src', 'ops', 'package.json'], join(tmp, 'yataverse')),
     apex: pack(join(G, 'network-awai/network-awai-apex'), ['scripts', 'ontology', 'contracts'], join(tmp, 'apex')),
     west: pack(join(G, 'com-junkawasaki/west-manifest'), ['docs/process-cycle/ontology'], join(tmp, 'west')),
@@ -60,6 +60,7 @@ function install() {
   // Load every module the runner needs before anything points at this release.
   const node = '/opt/homebrew/bin/node';
   sh(node, [join(tmp, 'mangaka/serial/src/run.mts'), 'status']);
+  sh(node, ['-e', `import(${JSON.stringify(pathToFileURL(join(tmp, 'mangaka/serial/src/edition.mts')).href)})`]);
   sh(node, ['-e', `Promise.all(${JSON.stringify([join(tmp, 'west/docs/process-cycle/ontology/owner-gates-policy.mts'), join(tmp, 'yataverse/scripts/pds-bot-post.mts'), join(tmp, 'apex/scripts/record-content-digest.mts')].map((f) => pathToFileURL(f).href))}.map((f) => import(f))).then(([w]) => { if (!w.BOT_MANGAKA_CHAPTER_CONSENT_DIGEST) process.exit(1); })`]);
   renameSync(tmp, dir);
   if (existsSync(CURRENT)) writeFileSync(join(ROOT, 'previous'), readlinkSync(CURRENT));
