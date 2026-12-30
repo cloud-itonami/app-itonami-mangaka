@@ -180,12 +180,12 @@ async function pickDrawing(c: Chapter, key: string, files: string[], title: stri
   return { best: r.best >= 1 && r.best <= files.length ? r.best : 0, fix: { panel, serious: true, why: r.why, fix: r.shot.trim() ? 'shot' : 'redraw', shot: r.shot, needs: r.needs, words: '', balloon: 0, x: 0, y: 0 } };
 }
 /** The last look: the whole chapter in order, by a reader who has not seen it. */
-async function readChapter(c: Chapter, dir: string, say: Ask): Promise<{ notes: string; pages: Map<number, Fix[]> }> {
+async function readChapter(c: Chapter, dir: string, m: Making, say: Ask): Promise<{ notes: string; pages: Map<number, Fix[]> }> {
   const small = join(dir, 'reading'); mkdirSync(small, { recursive: true });
   await Promise.all(c.pages.map((_, i) => run('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '1300', join(dir, 'pages', `${i + 1}.webp`), '--out', join(small, `${i + 1}.jpg`)])));
   const problems = structuredClone(FIXES) as any; problems.properties.problems.items.properties.page = { type: 'integer' }; problems.properties.problems.items.required.push('page'); problems.properties.notes = str; problems.required.push('notes');
   const who = [...new Set(c.pages.flatMap((p) => p.panels.flatMap((q) => q.cast)))];
-  const r = await say('You read a finished manga chapter once more before it is published. You did not make it.', [...looks(who), { text: `The chapter "${c.title}", ${c.pages.length} pages, right to left. Read it in order.` }, ...c.pages.flatMap((_, i): Part[] => [{ text: `Page ${i + 1}` }, image(join(small, `${i + 1}.jpg`))]), { text: `First: can it be followed, do people and important things stay the same from page to page, is every line right and natural Japanese? Put a short verdict into "notes". ${JUDGE} A thing that changes its shape from panel to panel so that a reader takes it for another thing is serious as well.\n\n${HOW}\nThe script, for the panel numbers:\n${JSON.stringify(c.pages.map((p, i) => ({ page: i + 1, panels: p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, balloons: q.balloons?.map((t) => t.text) })) })))}` }], problems, { effort: 'high' });
+  const r = await say('You read a finished manga chapter once more before it is published. You did not make it.', [...looks(who), { text: `The chapter "${c.title}", ${c.pages.length} pages, right to left. Read it in order.` }, ...c.pages.flatMap((_, i): Part[] => [{ text: `Page ${i + 1}` }, image(join(small, `${i + 1}.jpg`))]), { text: `First: can it be followed, do people and important things stay the same from page to page, is every line right and natural Japanese? Put a short verdict into "notes". ${JUDGE} A thing that changes its shape from panel to panel so that a reader takes it for another thing is serious as well.${Object.keys(m.picks ?? {}).length ? ` These panels were already chosen as the best of several drawings and are serious only if a reader would misunderstand the story or see something broken: ${Object.keys(m.picks!).join(', ')}.` : ''}\n\n${HOW}\nThe script, for the panel numbers:\n${JSON.stringify(c.pages.map((p, i) => ({ page: i + 1, panels: p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, balloons: q.balloons?.map((t) => t.text) })) })))}` }], problems, { effort: 'high' });
   const pages = new Map<number, Fix[]>(); for (const f of r.problems.filter((x: any) => x.serious)) pages.set(f.page, [...(pages.get(f.page) ?? []), f]);
   return { notes: r.notes, pages };
 }
@@ -233,7 +233,7 @@ async function makePages(base: Bible, m: Making, say: Ask): Promise<void> {
     const found = await each(open, 3, async ({ s, i }) => { const f = (await reviewPage(c, i, join(dir, 'pages', `${i + 1}.webp`), m, say)).filter((x) => x.serious); if (!f.length) { m.accepted[s] = `page ${i + 1}, round ${m.round}`; keep(); } return { i, f }; });
     let n = 0, wrong = found.filter((x) => x.f.length);
     if (!wrong.length) {
-      const last = await readChapter(c, dir, say);
+      const last = await readChapter(c, dir, m, say);
       if (!last.pages.size) {
         const made: Made = { chapterId: m.id, chapterSha256: '', pages: shas, review: { by: `${MODEL}, separate sessions for script, pages and the whole chapter`, at: new Date().toISOString(), accepted: true, notes: last.notes }, rounds: m.round + 1 };
         store(join(P.state, 'chapters', `${m.id}.json`), c); made.chapterSha256 = sha256(readFileSync(chapterFile(m.id))); store(madeFile(m.id), made);
