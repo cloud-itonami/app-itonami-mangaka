@@ -8,7 +8,7 @@ import type { Bible, Chapter } from '../src/types.mts';
 
 const state = mkdtempSync(join(tmpdir(), 'mangaka-maker-')); process.env.MANGAKA_STATE = state;
 const { applyFixes, chapterOf, make, makerFindings } = await import('../src/maker.mts'), { panelJob } = await import('../src/comfy.mts'), { LOOKS, bibleFor } = await import('../src/looks.mts');
-const { lookFindings, missingThings } = await import('../src/quality.mts'), { ready, stockAfter, stocked } = await import('../src/run.mts'), { MAKER, plist } = await import('../src/install.mts'), { pageHtml } = await import('../src/compose.mts'), { sha256 } = await import('../src/store.mts');
+const { lookFindings, missingThings, seenThings } = await import('../src/quality.mts'), { ready, stockAfter, stocked } = await import('../src/run.mts'), { MAKER, plist } = await import('../src/install.mts'), { pageHtml } = await import('../src/compose.mts'), { sha256 } = await import('../src/store.mts');
 const at = (p: string) => JSON.parse(readFileSync(new URL(`../series/${p}`, import.meta.url), 'utf8')), b: Bible = at('bible.json'), four: Chapter = at('chapters/004.json');
 const five = (): Chapter => { const c = structuredClone(four); c.id = 'sanpun-okure-005'; c.number = 5; c.title = '五つめの話'; for (const p of c.pages) for (const q of p.panels) for (const t of q.balloons ?? []) if (t.kind !== 'caption') t.from = q.cast[0] ?? 'kai'; return c; };
 const fix = (o: object) => ({ panel: 1, serious: true, why: 'w', fix: 'redraw', shot: '', words: '', balloon: 0, x: 0, y: 0, ...o }) as any;
@@ -27,6 +27,7 @@ test('a drawing in which a character looks different is refused', () => {
 });
 test('a drawing without the thing the panel is about is refused', () => {
   const p = { cast: [], shot: 'x', needs: ['boat|ship', 'unheard of thing'] }, known = new Set(['boat', 'ship']);
+  assert.equal(seenThings(p, { ship: 0.2, boat: 0.1 }), 0.2);
   assert.deepEqual(missingThings(p, {}, known), ['not seen: boat or ship']); assert.deepEqual(missingThings(p, { ship: 0.5 }, known), []); assert.deepEqual(missingThings({ cast: [], shot: 'x' }, {}, known), []);
 });
 test('the answer of the writer becomes a chapter that keeps the rules, or is sent back', () => {

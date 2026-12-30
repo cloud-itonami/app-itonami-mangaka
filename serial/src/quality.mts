@@ -78,6 +78,9 @@ export function missingThings(p: Panel, t: Tags, known: ReadonlySet<string>): st
   return (p.needs ?? []).map((n) => n.split('|').map((x) => x.trim().replace(/ /g, '_')).filter((x) => known.has(x))).filter((g) => g.length && !g.some((x) => (t[x] ?? 0) > 0.3)).map((g) => `not seen: ${g.join(' or ')}`);
 }
 
+/** How well the tagger sees the wanted things, to choose between drawings. */
+export const seenThings = (p: Panel, t: Tags): number => (p.needs ?? []).reduce((n, g) => n + Math.max(0, ...g.split('|').map((x) => t[x.trim().replace(/ /g, '_')] ?? 0)), 0);
+
 /** What of a character's fixed look the tagger can tell. It often misses the stripes of a scarf that has them, so only the reviewer judges those. */
 export function lookFindings(p: Panel, t: Tags): string[] {
   const v = (...k: string[]) => Math.max(0, ...k.map((x) => t[x] ?? 0)), out: string[] = [], who = p.cast[0];

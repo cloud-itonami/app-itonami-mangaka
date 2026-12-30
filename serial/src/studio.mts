@@ -15,11 +15,12 @@ import { pageHtml, printPages } from './compose.mts';
 import { defaultLocale } from '../../osdk/locales.mts';
 import { FACES, openFaces } from './faces.mts';
 import { MADE_FROM } from './looks.mts';
-import { editionPageFindings, lookFindings, missingThings, pageFindings, pictureFindings, scriptFindings } from './quality.mts';
+import { editionPageFindings, lookFindings, missingThings, pageFindings, pictureFindings, scriptFindings, seenThings } from './quality.mts';
 import { openTagger, vocabulary, type Tags } from './tagger.mts';
 import type { Bible, Chapter } from './types.mts';
 
 const MAX_ATTEMPTS = 5; // per round; a later round draws with new seeds
+const ENOUGH = 3; // drawings to try for a thing the tagger does not see; then the reviewer decides on the best one
 const [jobArg, ...rest] = process.argv.slice(2);
 const opt = (n: string) => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] : undefined; };
 if (!jobArg) { console.error('usage: node studio.mts <job dir> [--only 2-4] [--state <dir>]'); process.exit(2); }
@@ -60,7 +61,8 @@ try {
   for (const [pi, page] of c.pages.entries()) for (const [i, panel] of page.panels.entries()) {
     const key = `${pi + 1}-${i + 1}`, pinned = picks[key];
     if (only && !only.includes(key)) continue;
-    let done = false, last: string[] = [];
+    let done = false, last: string[] = [], best: { a: number; seen: number; missing: string[]; seed: number; file: string } | undefined;
+    const use = (file: string, a: number, seed: number, findings: string[]) => { used.push({ key, file, attempt: a, seed, sha256: createHash('sha256').update(readFileSync(join(job, file))).digest('hex'), reviewed: pinned !== undefined, findings }); done = true; };
     // Drawings from earlier rounds come first: a panel that already passed is never drawn again.
     const start = pinned ?? from[key] ?? 0;
     for (let a = start; a < (pinned === undefined ? start + first + MAX_ATTEMPTS : pinned + 1); a++) {
@@ -72,10 +74,15 @@ try {
       const tagFile = path.replace(/png$/, 'json');
       if (!existsSync(tagFile)) writeFileSync(tagFile, JSON.stringify(await look(path)));
       const tags = JSON.parse(readFileSync(tagFile, 'utf8')) as Tags;
-      last = [...pictureFindings(panel, tags), ...(made ? [...lookFindings(panel, tags), ...missingThings(panel, tags, known)] : [])];
+      const missing = made ? missingThings(panel, tags, known) : [];
+      last = [...pictureFindings(panel, tags), ...(made ? lookFindings(panel, tags) : [])];
+      // The tagger misses many things that are plainly there (a pier scored 0), so a missing thing asks for a few more drawings but never blocks.
+      if (!last.length && missing.length) { const seen = seenThings(panel, tags); if (!best || missing.length < best.missing.length || (missing.length === best.missing.length && seen > best.seen)) best = { a, seen, missing, seed: j.seed, file }; }
+      if (best && pinned === undefined && (last.length || missing.length) && a >= start + ENOUGH - 1) { use(best.file, best.a, best.seed, best.missing); status('drawing', `${used.length}/${total} ${key} a${best.a} for the reviewer (${best.missing.join(', ')})`); break; }
+      last.push(...missing);
       if (!last.length || pinned !== undefined) {
-        used.push({ key, file, attempt: a, seed: j.seed, sha256: createHash('sha256').update(readFileSync(path)).digest('hex'), reviewed: pinned !== undefined, findings: last });
-        status('drawing', `${used.length}/${total} ${key} a${a} ${r.ms} ms${last.length ? ` (${last.join(', ')})` : ''}`); done = true; break;
+        use(file, a, j.seed, last);
+        status('drawing', `${used.length}/${total} ${key} a${a} ${r.ms} ms${last.length ? ` (${last.join(', ')})` : ''}`); break;
       }
       console.log(key, `a${a}`, 'refused:', last.join(', '));
     }
