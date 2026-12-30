@@ -146,7 +146,7 @@ export function applyFixes(b: Bible, m: Making, page: number, fixes: Fix[], used
     const q = m.chapter!.pages[page]?.panels[f.panel - 1], key = `${page + 1}-${f.panel}`; if (!q) continue;
     const before = structuredClone(q), balloon = q.balloons?.[f.balloon - 1];
     let kind = f.fix; if (kind === 'redraw' && (m.refused[key]?.length ?? 0) >= SAME_PANEL && f.shot.trim().length >= 20) kind = 'shot';
-    if (kind === 'shot' && f.shot.trim()) { q.shot = f.shot.trim(); if (f.needs?.length) q.needs = f.needs; else delete q.needs; }
+    if (kind === 'shot' && f.shot.trim()) { q.shot = f.shot.trim(); if (f.needs?.length) q.needs = f.needs; else delete q.needs; if (/\bno humans\b/.test(q.shot)) q.cast = []; }
     else if (kind === 'words' && balloon && f.words.trim()) (balloon as any).text = f.words.trim();
     else if (kind === 'move' && balloon) (balloon as any).at = [Math.min(0.95, Math.max(0.05, f.x)), Math.min(0.95, Math.max(0.05, f.y))];
     else if (kind !== 'redraw' && kind !== 'shot') continue;

@@ -46,6 +46,7 @@ test('a reviewer can ask for another drawing, another shot, other words or anoth
   assert.equal(applyFixes(b, m, 1, [fix({ panel: 2, fix: 'move', balloon: 1, x: 0.2, y: 2 })], {}), 1); assert.deepEqual(m.chapter!.pages[1]!.panels[1]!.balloons![0]!.at, [0.2, 0.95]);
   assert.equal(applyFixes(b, m, 1, [fix({ panel: 2, serious: false }), fix({ panel: 9 })], {}), 0);
   m.refused['2-2'] = ['a', 'b', 'c']; applyFixes(b, m, 1, [fix({ panel: 2, shot: 'laughing, eyes closed, portrait, plain background' })], { '2-2': 2 }); assert.match(m.chapter!.pages[1]!.panels[1]!.shot, /laughing/);
+  applyFixes(b, m, 1, [fix({ panel: 2, fix: 'shot', shot: 'no humans, (ferry:1.3), harbor, calm ocean, wide shot' })], {}); assert.deepEqual(m.chapter!.pages[1]!.panels[1]!.cast, []);
 });
 test('only a chapter that was accepted, unchanged since, counts as stock', () => {
   assert.deepEqual(stockAfter(b.seriesId, 3), ['sanpun-okure-004']); assert.equal(ready('sanpun-okure-005'), false);
