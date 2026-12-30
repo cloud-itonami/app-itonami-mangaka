@@ -23,6 +23,8 @@ export interface Panel {
   balloons?: Balloon[];
   sfx?: Sfx[];
   fx?: FxKind;
+  /** What the tagger has to see in the picture, as Danbooru tags; "boat|ship" is met by either. */
+  needs?: string[];
   /** Which part of the picture must stay visible when it is cropped, 0..1. */
   focus?: Point;
   zoom?: number;

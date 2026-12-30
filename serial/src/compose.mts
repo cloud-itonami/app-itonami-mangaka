@@ -25,7 +25,7 @@ export type FaceBox = readonly [x: number, y: number, w: number, h: number];
 export function pageHtml(b: Bible, c: Chapter, index: number, images: readonly string[], locale: MangaLocale = defaultLocale(), faces?: readonly (readonly FaceBox[])[], avoid = false): string {
   const page = c.pages[index]!, script = stripTypeScriptTypes(readFileSync(new URL('./compose-page.ts', import.meta.url), 'utf8')), base = locale.tag === defaultLocale().tag, horizontal = locale.lettering.direction === 'horizontal-tb';
   const data = {
-    polys: LAYOUTS[page.layout], panels: page.panels.map(({ shot: _s, cast, ...p }) => (avoid ? { ...p, balloons: p.balloons?.map((x) => ({ ...x, own: x.from !== undefined && x.from === cast[0] })) } : p)), images, avoid,
+    polys: LAYOUTS[page.layout], panels: page.panels.map(({ shot: _s, needs: _n, cast, ...p }) => (avoid ? { ...p, balloons: p.balloons?.map((x) => ({ ...x, own: x.from !== undefined && x.from === cast[0] })) } : p)), images, avoid,
     title: page.title ? { series: base ? b.title : term('series', locale.tag), chapter: c.title, number: say(locale, 'chapterNumber', { n: base ? kanjiNumber(c.number) : c.number }), note: say(locale, 'readingNote') } : null, end: page.end === true, scale: PAGE_SCALE,
     seed: createHash('sha256').update(`${c.id}/${index}`).digest().readUInt32LE(0),
     letters: { horizontal, size: locale.lettering.size, upper: locale.lettering.upperCase, maxLine: locale.lettering.maxLine, end: say(locale, 'end') }, faces: faces ?? null,

@@ -26,7 +26,7 @@ const TAGS = 'The picture model knows Danbooru tags, not sentences: name things 
 const LAYOUTS_OPEN = Object.keys(LAYOUT_COUNTS).filter((k) => k !== 'splash');
 
 export interface Making {
-  id: string; number: number; step: 'script' | 'pages'; tries: number; round: number; startedAt: string; blocked?: string;
+  id: string; number: number; step: 'script' | 'board' | 'pages'; tries: number; round: number; startedAt: string; blocked?: string;
   chapter?: Chapter; scriptReview?: string; notes?: string[];
   /** Drawing to start from, by panel, and how often a panel was refused. */
   from: Record<string, number>; refused: Record<string, string[]>;
@@ -40,7 +40,7 @@ const str = { type: 'string' }, obj = (properties: Record<string, unknown>, opti
 const SCRIPT = obj({
   plan: str, title: str, logline: str,
   pages: list(obj({ layout: { type: 'string', enum: Object.keys(LAYOUT_COUNTS) }, panels: list(obj({
-    cast: list({ type: 'string', enum: Object.keys(LOOKS.characters) }), shot: str,
+    cast: list({ type: 'string', enum: Object.keys(LOOKS.characters) }), shot: str, needs: list(str),
     balloons: list(obj({ kind: { type: 'string', enum: ['speech', 'shout', 'think', 'whisper', 'caption'] }, text: str, from: { type: 'string', enum: [...Object.keys(LOOKS.characters), 'narration'] } })),
     sfx: list(obj({ text: str, size: { type: 'string', enum: ['small', 'medium', 'large'] } })),
     fx: { type: 'string', enum: ['none', 'focus', 'speed', 'flash', 'gloom'] },
@@ -52,6 +52,7 @@ const SFX_SIZE: Record<string, number> = { small: 58, medium: 88, large: 130 };
 export function chapterOf(b: Bible, number: number, s: any): Chapter {
   const panel = (q: any): Panel => ({
     cast: q.cast, shot: String(q.shot).trim(),
+    ...(q.needs?.length ? { needs: q.needs } : {}),
     ...(q.fx && q.fx !== 'none' ? { fx: q.fx } : {}),
     ...(q.balloons.length ? { balloons: q.balloons.map((t: any): Balloon => ({ kind: t.kind, text: String(t.text).trim(), ...(t.from && t.from !== 'narration' && t.kind !== 'caption' ? { from: t.from } : {}) })) } : {}),
     ...(q.sfx.length ? { sfx: q.sfx.map((f: any, i: number) => ({ text: f.text, at: [i ? 0.25 : 0.7, i ? 0.3 : 0.75] as const, size: SFX_SIZE[f.size] ?? 88, rotate: -8 })) } : {}),
@@ -68,7 +69,7 @@ export function makerFindings(b: Bible, c: Chapter, earlier: Chapter[]): string[
   if (c.pages[0]?.panels.some((q) => q.balloons?.length || q.sfx?.length)) out.push('page 1: the title page has no text of its own');
   for (const e of earlier) if (e.title === c.title) out.push(`the title is the one of chapter ${e.number}`);
   for (const [i, p] of c.pages.entries()) for (const [n, q] of p.panels.entries()) {
-    for (const t of q.balloons ?? []) { if (t.kind !== 'caption' && !t.from) out.push(`page ${i + 1} panel ${n + 1}: nobody says "${t.text.slice(0, 8)}"`); seen.set(t.text, (seen.get(t.text) ?? 0) + 1); }
+    for (const t of q.balloons ?? []) { if (t.kind !== 'caption' && !t.from) out.push(`page ${i + 1} panel ${n + 1}: nobody says "${t.text.slice(0, 8)}"`); seen.set(t.text, (seen.get(t.text) ?? 0) + 1); if (t.text.split('\n').some((l) => l.length > 10)) out.push(`page ${i + 1} panel ${n + 1}: a line of "${t.text.slice(0, 8)}" is longer than 9 characters`); }
     if (!q.cast.length && !/no humans|silhouette|hands?|from behind|child|crowd|people/.test(q.shot)) out.push(`page ${i + 1} panel ${n + 1}: a picture without a character says "no humans"`);
   }
   for (const [t, n] of seen) if (n > 1 && t.replace(/[…。、!?\s]/g, '').length > 3) out.push(`the line "${t.slice(0, 10)}" comes ${n} times`);
@@ -80,7 +81,8 @@ const RULES = `Form:
 - ${TAGS} The lost thing must be something it draws well at first sight, because it comes back in many panels; always name it with the same tags.
 - cast: nobody or exactly one character per panel. The picture model cannot draw two people who look right, so conversations are cut from face to face.
 - shot: 20 to 300 characters of English image tags separated by commas: what the character does, expression, how close, camera angle, place, light. Do not describe hair, clothes or age: the fixed look is added. A panel without a character starts with "no humans" and shows one simple thing or a landscape the model can draw without error. Avoid tricky hands, several objects handled at once, written words, clocks that must show an exact time, and mirrors. Say "upper body", "portrait" or "full body"; use "extreme close-up" at most once. No shot is repeated.
-- Balloons: Japanese for readers from 10 up, natural spoken language. At most 2 per panel, at most 32 characters each, in at most 4 lines of at most 13 characters, broken with a newline where a reader would pause. Clock times in kanji (十七時四十二分). No Latin letters, no Arabic digits. "from" is who says it, "narration" for captions. A speaker does not have to be in the picture.
+- needs: up to 3 Danbooru tags, for the things that must be seen for the panel to work and that a tagger can recognise; "boat|ship" is met by either. A drawing without them is thrown away. Leave it empty when only the character matters. Never list the character's own look.
+- Balloons: Japanese for readers from 10 up, natural spoken language. At most 2 per panel, at most 32 characters each, in at most 4 lines of at most 9 characters (the text runs downwards and many panels are low), broken with a newline where a reader would pause. Clock times in kanji (十七時四十二分). No Latin letters, no Arabic digits. "from" is who says it, "narration" for captions. A speaker does not have to be in the picture.
 - Sounds: kana only, up to 8 characters, 4 to 9 in the chapter, only where something really makes a sound (シン…… for silence is fine).
 - title up to 12 characters, logline up to 60 characters, both Japanese, without giving the ending away.
 - Quiet wit, small true feelings, something the reader finds out. Show it in the pictures and leave things unsaid.`;
@@ -98,20 +100,42 @@ async function writeScript(b: Bible, m: Making, earlier: Chapter[], say: Ask): P
       const r = await say('You are a strict editor of a manga magazine. You did not write this script.', [{ text: `Read this script for a manga chapter as a reader who knows only the earlier chapters. Judge whether it may be drawn. Check: does the story hold together and follow from panel to panel without explanation; is what happens clear from pictures and words; does it break the world's rules or contradict earlier chapters; is the Japanese natural for each speaker (no translated or machine-like phrasing, no wrong word); is any line attached to the wrong speaker; is it more than a copy of an earlier chapter; is it right for readers from 10 up; can each picture be drawn by an image model that knows only its shot text and draws at most one character. "serious" means a reader would be confused, bored by a repeat, or put off. Matters of taste are not serious.\n\n${storySoFar(b, earlier)}\n\nThe new chapter:\n${JSON.stringify(c)}` }], obj({ summary: str, problems: list(obj({ where: str, serious: { type: 'boolean' }, why: str, better: str })) }), { effort: 'high' });
       const serious = r.problems.filter((x: any) => x.serious);
       m.scriptReview = r.summary; m.notes = notes = serious.map((x: any) => `${x.where}: ${x.why} (${x.better})`);
-      if (!serious.length) { m.step = 'pages'; m.history.push(`script accepted after ${m.tries} tries`); store(makingFile, m); log(`${m.id}: script accepted: ${c.title}`); return; }
+      if (!serious.length) { m.step = 'board'; m.history.push(`script accepted after ${m.tries} tries`); store(makingFile, m); log(`${m.id}: script accepted: ${c.title}`); return; }
     }
     m.notes = notes; m.history.push(`script try ${m.tries}: ${notes.length} points`); store(makingFile, m); log(`${m.id}: script try ${m.tries}: ${notes.length} points to fix`);
   }
 }
 
+// ---- Storyboard ------------------------------------------------------------------------------------------------
+/** Puts every shot into the words the picture model knows, and names what has to be seen in it. */
+async function board(b: Bible, m: Making, say: Ask): Promise<void> {
+  const c = m.chapter!, r = await say('You turn manga scripts into prompts for an anime picture model (Animagine XL 4.0) and know from experience what it draws well.', [{ text: `Rewrite the shot of every panel of this chapter so that the model draws what the story needs at the first try. Keep what happens, the expression and the rhythm of near and far.
+- ${TAGS}
+- 20 to 300 characters per shot, comma separated tags, the subject of the panel first. Panels with a character: expression and gesture, how close (portrait, upper body, cowboy shot, full body), direction (from front, from side, from behind, from above), then at most two or three simple things of the place. The fixed look (hair, clothes, age) is added by itself: do not write it.
+- Panels without a character start with "no humans" and then the one thing or landscape, heavy and plain: "no humans, (stuffed whale:1.4), stuffed animal, on table, simple background". For scenery name the parts: "no humans, scenery, (lighthouse:1.3), ocean, night sky, starry sky, light beam". No tilted views, no close-ups of parts, no reflections.
+- The lost thing: the same tags in every panel. Where the script only half shows it, show it whole. When a character holds it: "holding stuffed animal, (stuffed whale:1.3)".
+- Leave free, quiet space where the balloons go when a panel has much text.
+- needs: up to 3 Danbooru tags of things that must be seen for the panel to work and that a tagger can recognise, "boat|ship" when either is enough, "whale|stuffed animal|stuffed toy" for a toy whale. Empty when only the character matters. Never the character's own look.
+- Every panel once, no shot twice.
+
+${JSON.stringify({ title: c.title, pages: c.pages.map((p, i) => ({ page: i + 1, panels: p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, words: q.balloons?.map((t) => t.text.replace(/\n/g, '')), sounds: q.sfx?.map((f) => f.text) })) })) })}` }], obj({ panels: list(obj({ page: { type: 'integer' }, panel: { type: 'integer' }, shot: str, needs: list(str) })) }), { effort: 'high' });
+  let n = 0;
+  for (const x of r.panels) {
+    const q = c.pages[x.page - 1]?.panels[x.panel - 1]; if (!q) continue;
+    const before = structuredClone(q); q.shot = String(x.shot).trim(); if (x.needs.length) q.needs = x.needs; else delete q.needs;
+    if (scriptFindings(b, c).length) c.pages[x.page - 1]!.panels[x.panel - 1] = before; else n++;
+  }
+  m.step = 'pages'; m.from = {}; m.refused = {}; m.history.push(`storyboard: ${n} shots`); store(makingFile, m); log(`${m.id}: storyboard: ${n} shots`);
+}
+
 // ---- Pages -----------------------------------------------------------------------------------------------------
-export interface Fix { panel: number; serious: boolean; why: string; fix: 'redraw' | 'shot' | 'words' | 'move'; shot: string; words: string; balloon: number; x: number; y: number }
-const FIXES = obj({ problems: list(obj({ panel: { type: 'integer' }, serious: { type: 'boolean' }, why: str, fix: { type: 'string', enum: ['redraw', 'shot', 'words', 'move'] }, shot: str, words: str, balloon: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } })) });
+export interface Fix { panel: number; serious: boolean; why: string; fix: 'redraw' | 'shot' | 'words' | 'move'; shot: string; needs?: string[]; words: string; balloon: number; x: number; y: number }
+const FIXES = obj({ problems: list(obj({ panel: { type: 'integer' }, serious: { type: 'boolean' }, why: str, fix: { type: 'string', enum: ['redraw', 'shot', 'words', 'move'] }, shot: str, needs: list(str), words: str, balloon: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' } })) });
 const HOW = `${TAGS}
 For each problem choose one fix:
 - "redraw": the shot text is right, this drawing is not. Another one is drawn.
-- "shot": the shot text leads the model astray. Give a better one in "shot" (English image tags, 20 to 300 characters, no hair, clothes or age, one character at most, "no humans" when nobody is in it).
-- "words": give the whole new text of the balloon in "words" and its number, from 1, in "balloon" (Japanese, at most 32 characters, lines of at most 13 characters broken with a newline).
+- "shot": the shot text leads the model astray. Give a better one in "shot" (English image tags, 20 to 300 characters, no hair, clothes or age, one character at most, "no humans" when nobody is in it), and in "needs" up to 3 Danbooru tags of things that must be seen ("boat|ship" is met by either).
+- "words": give the whole new text of the balloon in "words" and its number, from 1, in "balloon" (Japanese, at most 32 characters, lines of at most 9 characters broken with a newline).
 - "move": the balloon hides something that matters. Give its number in "balloon" and the new centre in "x" and "y", 0 to 1 within the panel from its top left corner.
 Leave fields that do not apply as "" or 0.`;
 
@@ -122,7 +146,7 @@ export function applyFixes(b: Bible, m: Making, page: number, fixes: Fix[], used
     const q = m.chapter!.pages[page]?.panels[f.panel - 1], key = `${page + 1}-${f.panel}`; if (!q) continue;
     const before = structuredClone(q), balloon = q.balloons?.[f.balloon - 1];
     let kind = f.fix; if (kind === 'redraw' && (m.refused[key]?.length ?? 0) >= SAME_PANEL && f.shot.trim().length >= 20) kind = 'shot';
-    if (kind === 'shot' && f.shot.trim()) q.shot = f.shot.trim();
+    if (kind === 'shot' && f.shot.trim()) { q.shot = f.shot.trim(); if (f.needs?.length) q.needs = f.needs; else delete q.needs; }
     else if (kind === 'words' && balloon && f.words.trim()) (balloon as any).text = f.words.trim();
     else if (kind === 'move' && balloon) (balloon as any).at = [Math.min(0.95, Math.max(0.05, f.x)), Math.min(0.95, Math.max(0.05, f.y))];
     else if (kind !== 'redraw' && kind !== 'shot') continue;
@@ -139,7 +163,7 @@ const JUDGE = `Report only what a reader would notice at reading size. "serious"
 
 async function reviewPage(c: Chapter, i: number, file: string, m: Making, say: Ask): Promise<Fix[]> {
   const p = c.pages[i]!, who = [...new Set(p.panels.flatMap((q) => q.cast))], old = Object.entries(m.refused).filter(([k]) => k.startsWith(`${i + 1}-`));
-  const r = await say('You check finished manga pages before they are printed. You did not make them.', [...looks(who), { text: `Page ${i + 1} of ${c.pages.length} of "${c.title}". It reads from right to left; panels are numbered in reading order. What it should show:\n${JSON.stringify(p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, balloons: q.balloons?.map((t) => ({ kind: t.kind, from: t.from, text: t.text })), sounds: q.sfx?.map((f) => f.text) })))}\nThe page before: ${i ? JSON.stringify(synopsis({ ...c, pages: [c.pages[i - 1]!] }).pages[0]) : 'none'}${old.length ? `\nRefused before, by panel: ${JSON.stringify(Object.fromEntries(old))}. If a panel keeps failing for the same reason, give an easier shot instead of another redraw.` : ''}` }, image(file), { text: `${JUDGE}\n\n${HOW}` }], FIXES);
+  const r = await say('You check finished manga pages before they are printed. You did not make them.', [...looks(who), { text: `Page ${i + 1} of ${c.pages.length} of "${c.title}". It reads from right to left; panels are numbered in reading order. What it should show:\n${JSON.stringify(p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, needs: q.needs, balloons: q.balloons?.map((t) => ({ kind: t.kind, from: t.from, text: t.text })), sounds: q.sfx?.map((f) => f.text) })))}\nThe page before: ${i ? JSON.stringify(synopsis({ ...c, pages: [c.pages[i - 1]!] }).pages[0]) : 'none'}${old.length ? `\nRefused before, by panel: ${JSON.stringify(Object.fromEntries(old))}. If a panel keeps failing for the same reason, give an easier shot instead of another redraw.` : ''}` }, image(file), { text: `${JUDGE}\n\n${HOW}` }], FIXES);
   return r.problems;
 }
 /** The last look: the whole chapter in order, by a reader who has not seen it. */
@@ -167,7 +191,7 @@ async function makePages(base: Bible, m: Making, say: Ask): Promise<void> {
       if (!pages.length) throw new Blocked(r.detail);
       let n = 0;
       for (const page of pages) {
-        const p = c.pages[page - 1]!, a = await say('You direct the pictures and the lettering of a manga.', [{ text: `A check held back page ${page}. Findings: ${JSON.stringify(found.filter((f) => f.page === page))}. "after 5 drawings" means that no drawing passed: the shot needs to be simpler or clearer for an image model (say what is seen, "upper body, from front", a plain background). For text that covers a face, shorten the words or ask for a looser shot with free space. "not Tsumugi", "not Kai" and "not Gen" mean that the character could not be recognised.\n${JSON.stringify(p.panels.map((q, i) => ({ panel: i + 1, ...q })))}\nMark every fix as serious.\n\n${HOW}` }], FIXES);
+        const p = c.pages[page - 1]!, a = await say('You direct the pictures and the lettering of a manga.', [{ text: `A check held back page ${page}. Findings: ${JSON.stringify(found.filter((f) => f.page === page))}. "after 5 drawings" means that no drawing passed: the shot needs to be simpler or clearer for an image model (say what is seen, "upper body, from front", a plain background). For text that covers a face, shorten the words or ask for a looser shot with free space. "not seen" names a thing from "needs" that no drawing showed: make it the first and heaviest tag of the shot, or tell the panel another way. "not Tsumugi", "not Kai" and "not Gen" mean that the character could not be recognised.\n${JSON.stringify(p.panels.map((q, i) => ({ panel: i + 1, ...q })))}\nMark every fix as serious.\n\n${HOW}` }], FIXES);
         // After five refused drawings the next ones start behind them.
         n += applyFixes(b, m, page - 1, a.problems, Object.fromEntries(found.filter((f) => /after \d+ drawings/.test(f.why)).map((f) => [`${f.page}-${f.panel}`, (m.from[`${f.page}-${f.panel}`] ?? 0) + 4])));
       }
@@ -212,6 +236,7 @@ export async function make(say: Ask = ask): Promise<'enough' | 'made' | 'waiting
     try {
       const earlier = Array.from({ length: number - 1 }, (_, i) => load<Chapter>(chapterFile(`${b.seriesId}-${String(i + 1).padStart(3, '0')}`)));
       if (m.step === 'script') await writeScript(b, m, earlier, say);
+      if (m.step === 'board') await board(b, m, say);
       await makePages(b, m, say); made = true;
     } catch (e) {
       const why = (e as Error).message.slice(0, 500), outcome = e instanceof Blocked ? 'blocked' : e instanceof LimitReached || e instanceof Working ? 'waiting' : 'failed';
@@ -229,6 +254,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.a
   const m = (): Making | null => (existsSync(makingFile) ? load(makingFile) : null);
   if (cmd === 'make') { const unlock = takeLock('maker.lock'); if (!unlock) process.exit(0); try { const r = await make(); process.exitCode = r === 'blocked' || r === 'failed' ? 1 : 0; } finally { unlock(); } }
   else if (cmd === 'status') { const x = m(), stock = stockAfter(load<Bible>(join(P.series, 'bible.json')).seriesId, last()); console.log(JSON.stringify({ stock, wanted: STOCK, making: x && !stock.includes(x.id) ? { id: x.id, step: x.step, tries: x.tries, round: x.round, title: x.chapter?.title, blocked: x.blocked ?? null, lastPoints: x.history.slice(-6) } : null }, null, 1)); }
-  else if (cmd === 'resume') { const x = m(); if (!x) throw new Error('nothing is being made'); delete x.blocked; if (x.step === 'script') x.tries = 0; else x.round = 0; store(makingFile, x); console.log(`${x.id} goes on with the next run`); }
+  else if (cmd === 'resume') { const x = m(); if (!x) throw new Error('nothing is being made'); delete x.blocked; if (x.step === 'script') x.tries = 0; else { x.round = 0; x.refused = {}; } store(makingFile, x); console.log(`${x.id} goes on with the next run`); }
   else { console.error('usage: node maker.mts make | status | resume'); process.exit(2); }
 }

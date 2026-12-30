@@ -15,8 +15,8 @@ import { pageHtml, printPages } from './compose.mts';
 import { defaultLocale } from '../../osdk/locales.mts';
 import { FACES, openFaces } from './faces.mts';
 import { MADE_FROM } from './looks.mts';
-import { editionPageFindings, lookFindings, pageFindings, pictureFindings, scriptFindings } from './quality.mts';
-import { openTagger, type Tags } from './tagger.mts';
+import { editionPageFindings, lookFindings, missingThings, pageFindings, pictureFindings, scriptFindings } from './quality.mts';
+import { openTagger, vocabulary, type Tags } from './tagger.mts';
 import type { Bible, Chapter } from './types.mts';
 
 const MAX_ATTEMPTS = 5; // per round; a later round draws with new seeds
@@ -37,6 +37,7 @@ if (existsSync(lock)) {
 }
 writeFileSync(lock, String(process.pid));
 let started = false;
+for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.on(s, () => process.exit(1));
 process.on('exit', () => { rmSync(lock, { force: true }); if (started) try { execFileSync('systemctl', ['stop', 'comfyui']); } catch { /* it stays up */ } });
 const COMFY = 'http://127.0.0.1:8188', up = () => fetch(`${COMFY}/system_stats`, { signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false);
 /** The painter is started only when something has to be drawn, and put back to rest if this run woke it. */
@@ -54,7 +55,7 @@ try {
   const wrong = scriptFindings(b, c);
   if (wrong.length) { status('blocked', wrong.join('; '), { findings: wrong }); process.exit(3); }
   mkdirSync(join(job, 'pictures'), { recursive: true }); mkdirSync(join(job, 'pages'), { recursive: true });
-  const look = await openTagger(join(state, 'tagger')), total = c.pages.reduce((n, p) => n + p.panels.length, 0);
+  const look = await openTagger(join(state, 'tagger')), known = vocabulary(join(state, 'tagger')), total = c.pages.reduce((n, p) => n + p.panels.length, 0);
   const used: { key: string; file: string; attempt: number; seed: number; sha256: string; reviewed: boolean; findings: string[] }[] = [], blocked: string[] = [];
   for (const [pi, page] of c.pages.entries()) for (const [i, panel] of page.panels.entries()) {
     const key = `${pi + 1}-${i + 1}`, pinned = picks[key];
@@ -71,7 +72,7 @@ try {
       const tagFile = path.replace(/png$/, 'json');
       if (!existsSync(tagFile)) writeFileSync(tagFile, JSON.stringify(await look(path)));
       const tags = JSON.parse(readFileSync(tagFile, 'utf8')) as Tags;
-      last = [...pictureFindings(panel, tags), ...(made ? lookFindings(panel, tags) : [])];
+      last = [...pictureFindings(panel, tags), ...(made ? [...lookFindings(panel, tags), ...missingThings(panel, tags, known)] : [])];
       if (!last.length || pinned !== undefined) {
         used.push({ key, file, attempt: a, seed: j.seed, sha256: createHash('sha256').update(readFileSync(path)).digest('hex'), reviewed: pinned !== undefined, findings: last });
         status('drawing', `${used.length}/${total} ${key} a${a} ${r.ms} ms${last.length ? ` (${last.join(', ')})` : ''}`); done = true; break;

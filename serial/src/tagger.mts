@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 export const TAGGER = { model: 'SmilingWolf/wd-vit-tagger-v3', revision: '7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f', license: 'Apache-2.0' } as const;
 export type Tags = Record<string, number>;
 
+/** Every tag the tagger can give. */
+export const vocabulary = (dir: string) => new Set(readFileSync(`${dir}/selected_tags.csv`, 'utf8').trim().split('\n').slice(1).map((l) => l.split(',')[1]!));
 /** `dir` holds model.onnx, selected_tags.csv and node_modules with onnxruntime-node and sharp. */
 export async function openTagger(dir: string): Promise<(file: string) => Promise<Tags>> {
   const req = createRequire(`${dir}/package.json`), ort: any = req('onnxruntime-node'), sharp: any = req('sharp');

@@ -34,6 +34,7 @@ export function scriptFindings(b: Bible, c: Chapter): string[] {
       if (!Array.isArray(q.cast) || q.cast.length > 1 || q.cast.some((x) => !known.has(x))) out.push(`${where}: cast must be empty or one known character`);
       if (typeof q.shot !== 'string' || q.shot.length < 20 || q.shot.length > 420 || /[^\x20-\x7e]/.test(q.shot)) out.push(`${where}: shot must be 20 to 420 characters of English tags`);
       else if (FORBIDDEN_SHOT.test(q.shot)) out.push(`${where}: shot asks for something not allowed`);
+      if (q.needs && (q.needs.length > 3 || q.needs.some((x) => !/^[a-z0-9_ ()|-]{2,80}$/.test(x)))) out.push(`${where}: needs takes up to 3 tags`);
       if (shots.has(q.shot)) out.push(`${where}: shot repeats an earlier one`); shots.add(q.shot);
       if ((q.balloons?.length ?? 0) > 2) out.push(`${where}: at most 2 balloons`);
       for (const t of q.balloons ?? []) {
@@ -70,6 +71,11 @@ export function pictureFindings(p: Panel, t: Tags): string[] {
     if (!far && who === 'gen' && v('beard', 'facial_hair') < 0.4) out.push('not Gen');
   } else if (/no humans/.test(p.shot) && people > 0.5) out.push('a person where there should be none');
   return out;
+}
+
+/** Things the panel is about that the tagger does not see. A tag it does not know cannot be checked and is left to the reviewer. */
+export function missingThings(p: Panel, t: Tags, known: ReadonlySet<string>): string[] {
+  return (p.needs ?? []).map((n) => n.split('|').map((x) => x.trim().replace(/ /g, '_')).filter((x) => known.has(x))).filter((g) => g.length && !g.some((x) => (t[x] ?? 0) > 0.3)).map((g) => `not seen: ${g.join(' or ')}`);
 }
 
 /** What of a character's fixed look the tagger can tell. It often misses the stripes of a scarf that has them, so only the reviewer judges those. */

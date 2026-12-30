@@ -176,15 +176,22 @@ declare const PAGE: In;
       }
       probe.remove();
     }
-    const d = div(lines, { fontSize: `${size}px` }, `b ${q.kind}`), tw = d.offsetWidth, th = d.offsetHeight, [w, h] = shape(tw, th);
+    const d = div(lines, { fontSize: `${size}px` }, `b ${q.kind}`);
+    if (PAGE.avoid && !across) {
+      // Smaller type when that keeps the text off a face or inside its panel.
+      const before = bi ? placed.at(-1)! : null, prev = before ? { x: before.x - before.w / 2, y: before.y - before.h / 2, w: before.w, h: before.h } : null, [px0, py0] = q.at ?? (bi ? [0.15, 0.6] : [0.85, 0.22]), top = size, v = seenBox(poly);
+      for (let z = top; z >= Math.max(22, top - 8); z -= 2) {
+        d.style.fontSize = `${z}px`; const [w, h] = shape(d.offsetWidth, d.offsetHeight), o = settle(poly, w, h, b.x + px0 * b.w, b.y + py0 * b.h, prev, 0.94, 40);
+        const cost = o.cost + (top - z) * 420 + (w > v.w - 16 || h > v.h - 16 ? 1e6 : 0);
+        if (!spot || cost < spot.cost) { spot = { ...o, cost }; size = z; }
+      }
+      d.style.fontSize = `${size}px`;
+    }
+    const tw = d.offsetWidth, th = d.offsetHeight, [w, h] = shape(tw, th);
     const fit = (x: number, y: number): P => [Math.min(Math.max(x, w / 2 + 14), W - w / 2 - 14), Math.min(Math.max(y, h / 2 + 14), H - h / 2 - 14)];
     const hits = (x: number, y: number) => placed.reduce((m, o) => m + Math.max(0, Math.min(x + w / 2, o.x + o.w / 2) - Math.max(x - w / 2, o.x - o.w / 2)) * Math.max(0, Math.min(y + h / 2, o.y + o.h / 2) - Math.max(y - h / 2, o.y - o.h / 2)), 0);
     let at: P;
     if (spot) at = [spot.x, spot.y];
-    else if (PAGE.avoid) {
-      const before = bi ? placed.at(-1)! : null, [px0, py0] = q.at ?? (bi ? [0.15, 0.6] : [0.85, 0.22]);
-      const o = settle(poly, w, h, b.x + px0 * b.w, b.y + py0 * b.h, before ? { x: before.x - before.w / 2, y: before.y - before.h / 2, w: before.w, h: before.h } : null, 0.94, 40); at = [o.x, o.y];
-    }
     else if (q.at) at = fit(b.x + q.at[0] * b.w, b.y + q.at[1] * b.h);
     else {
       const mx = w / 2 + 12, my = h / 2 + 12, early = bi === 0;
