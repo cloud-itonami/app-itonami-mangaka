@@ -21,7 +21,7 @@ import type { Balloon, Bible, Chapter, Panel } from './types.mts';
 
 /** Chapters kept ready. With two, one is still left on the day the other one is published. */
 export const STOCK = 2;
-const SCRIPT_TRIES = 6, PAGE_ROUNDS = 10, SAME_PANEL = 3;
+const SCRIPT_TRIES = 6, PAGE_ROUNDS = 16, SAME_PANEL = 3;
 const TAGS = 'The picture model knows Danbooru tags, not sentences: name things with common tags (stuffed animal, stuffed whale, boat, pier, umbrella, envelope), put the most important thing first, and raise it when it must be seen, as in (stuffed whale:1.3). It cannot draw rare objects, exact mechanisms, a thing that is half hidden, or two things that touch in a special way.';
 const LAYOUTS_OPEN = Object.keys(LAYOUT_COUNTS).filter((k) => k !== 'splash');
 
