@@ -77,21 +77,25 @@ export async function sendProgram() {
   await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(P.series, 'looks.json'), `${GAD}:${GAD_DIR}/app/serial/series/`]);
 }
 
+/** Panels of which several drawings are wanted, and the drawings that were chosen. */
+export interface Order { choose: Record<string, number>; picks: Record<string, number> }
+export interface Choice { key: string; attempt: number; file: string }
 /** Runs the studio on gad for one chapter and brings the pages and the report here. An order that is already done or under way is not started twice. */
-export async function studio(id: string, b: Bible, c: Chapter, o: { round: number; picks?: string; from?: Record<string, number>; ticket?: string }): Promise<{ outcome: 'done' | 'blocked'; detail: string }> {
+export async function studio(id: string, b: Bible, c: Chapter, o: { round: number; picks?: string; from?: Record<string, number>; order?: Order; ticket?: string }): Promise<{ outcome: 'done' | 'blocked' | 'choose'; detail: string; choices?: Choice[] }> {
   const dir = `${GAD_DIR}/jobs/${id}`, local = join(P.state, 'chapters', id);
   mkdirSync(join(local, 'pages'), { recursive: true });
   store(join(local, 'bible.json'), b); store(join(local, 'chapter.json'), c);
   const same = sha256(readFileSync(join(local, 'chapter.json'))) + sha256(readFileSync(join(local, 'bible.json')));
   const remote = async () => { const t = await ssh(`cat ${dir}/status.json 2>/dev/null; echo; cat ${dir}/chapter.json ${dir}/bible.json 2>/dev/null | wc -c; [ -f ${dir}/chapter.json ] && sha256sum ${dir}/chapter.json ${dir}/bible.json | cut -c1-64 | tr -d '\\n' || true`); const [s, ...r] = [t.slice(0, t.lastIndexOf('}') + 1), t]; const status = s ? JSON.parse(s) : null; return { status, same: r[0]!.trim().endsWith(same) && (!o.ticket || status?.ticket === o.ticket) }; };
   let st = await remote();
-  if (!(st.same && (st.status?.outcome === 'done' || (o.ticket && st.status?.outcome === 'blocked')))) {
+  if (!(st.same && (st.status?.outcome === 'done' || (o.ticket && ['blocked', 'choose'].includes(st.status?.outcome))))) {
     await ssh(`mkdir -p ${dir}`);
     if (!(st.same && ['drawing', 'printing'].includes(st.status?.outcome) && await ssh(`kill -0 ${Number(st.status.pid)} && echo up || true`).then((x) => x.includes('up')))) {
       await sendProgram();
       if (o.from) store(join(local, 'from.json'), o.from);
+      if (o.order) store(join(local, 'order.json'), o.order);
       const picks = o.picks && existsSync(o.picks) ? o.picks : null;
-      await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(local, 'chapter.json'), join(local, 'bible.json'), ...(o.from ? [join(local, 'from.json')] : []), ...(picks ? [picks] : []), `${GAD}:${dir}/`]);
+      await run('rsync', ['-a', '-e', `ssh ${SSH.join(' ')}`, join(local, 'chapter.json'), join(local, 'bible.json'), ...(o.from ? [join(local, 'from.json')] : []), ...(o.order ? [join(local, 'order.json')] : []), ...(picks ? [picks] : []), `${GAD}:${dir}/`]);
       if (picks) await ssh(`mv ${dir}/${id.slice(-3)}.picks.json ${dir}/picks.json`);
       await ssh(`cd ${GAD_DIR} && rm -f ${dir}/status.json && setsid nohup ${GAD_NODE} --experimental-strip-types --no-warnings app/serial/src/studio.mts ${dir} --round ${o.round}${o.ticket ? ` --ticket ${o.ticket}` : ''} > ${dir}/log.txt 2>&1 < /dev/null &`);
       log(`${id}: the studio on gad has started, round ${o.round}`);
@@ -100,11 +104,17 @@ export async function studio(id: string, b: Bible, c: Chapter, o: { round: numbe
       await sleep(20_000);
       if (existsSync(stopFile)) throw new Working('stop requested; the drawings made so far are kept');
       st = await remote().catch(() => st);
-      if (['done', 'blocked', 'failed'].includes(st.status?.outcome)) break;
+      if (['done', 'blocked', 'choose', 'failed'].includes(st.status?.outcome)) break;
       if (Date.now() > end) throw new Working(`still drawing: ${st.status?.detail ?? 'no status'}`);
     }
   }
   if (st.status.outcome === 'failed') throw new Error(`studio: ${st.status.detail}`);
+  if (st.status.outcome === 'choose') {
+    const choices = (st.status.choices as Choice[]).filter((x) => /^pictures\/[\w-]+\.png$/.test(x.file));
+    mkdirSync(join(local, 'pictures'), { recursive: true });
+    await run('scp', ['-q', ...SSH, ...choices.map((x) => `${GAD}:${dir}/${x.file}`), join(local, 'pictures/')]);
+    return { outcome: 'choose', detail: st.status.detail, choices };
+  }
   await run('rsync', ['-a', '--delete', '-e', `ssh ${SSH.join(' ')}`, `${GAD}:${dir}/pages/`, join(local, 'pages/')], 300_000).catch((e) => { if (st.status.outcome === 'done') throw e; });
   if (st.status.outcome === 'done') await run('scp', ['-q', ...SSH, `${GAD}:${dir}/report.json`, join(local, 'report.json')]);
   return { outcome: st.status.outcome, detail: st.status.detail };

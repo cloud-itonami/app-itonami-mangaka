@@ -21,7 +21,7 @@ import type { Balloon, Bible, Chapter, Panel } from './types.mts';
 
 /** Chapters kept ready. With two, one is still left on the day the other one is published. */
 export const STOCK = 2;
-const SCRIPT_TRIES = 6, PAGE_ROUNDS = 16, SAME_PANEL = 3;
+const SCRIPT_TRIES = 6, PAGE_ROUNDS = 16, SAME_PANEL = 3, CHOICES = 4;
 const TAGS = 'The picture model knows Danbooru tags, not sentences: name things with common tags (stuffed animal, stuffed whale, boat, pier, umbrella, envelope), put the most important thing first, and raise it when it must be seen, as in (stuffed whale:1.3). It cannot draw rare objects, exact mechanisms, a thing that is half hidden, or two things that touch in a special way.';
 const LAYOUTS_OPEN = Object.keys(LAYOUT_COUNTS).filter((k) => k !== 'splash');
 
@@ -30,6 +30,8 @@ export interface Making {
   chapter?: Chapter; scriptReview?: string; notes?: string[];
   /** Drawing to start from, by panel, and how often a panel was refused. */
   from: Record<string, number>; refused: Record<string, string[]>;
+  /** Panels refused twice: several drawings are made and one is chosen. */
+  choose?: Record<string, number>; picks?: Record<string, number>;
   /** Pages a reviewer accepted, by the hash of the page. */
   accepted: Record<string, string>; history: string[];
 }
@@ -155,6 +157,7 @@ export function applyFixes(b: Bible, m: Making, page: number, fixes: Fix[], used
     if (scriptFindings(b, m.chapter!).length) { m.chapter!.pages[page]!.panels[f.panel - 1] = before; if (kind !== 'shot') continue; kind = 'redraw'; }
     if (kind === 'shot') m.from[key] = 0; else if (kind === 'redraw') m.from[key] = (used[key] ?? m.from[key] ?? 0) + 1;
     if (kind !== 'words') (m.refused[key] ??= []).push(`${kind === 'move' ? 'balloon moved: ' : ''}${f.why.slice(0, 200)}`);
+    if (kind === 'shot' || kind === 'redraw') { delete m.picks?.[key]; if (m.refused[key]!.length >= 2) (m.choose ??= {})[key] = CHOICES; }
     n++; m.history.push(`round ${m.round} ${key} ${kind}: ${f.why.slice(0, 160)}`);
   }
   return n;
@@ -167,6 +170,12 @@ async function reviewPage(c: Chapter, i: number, file: string, m: Making, say: A
   const p = c.pages[i]!, who = [...new Set(p.panels.flatMap((q) => q.cast))], old = Object.entries(m.refused).filter(([k]) => k.startsWith(`${i + 1}-`));
   const r = await say('You check finished manga pages before they are printed. You did not make them.', [...looks(who), { text: `Page ${i + 1} of ${c.pages.length} of "${c.title}". It reads from right to left; panels are numbered in reading order. What it should show:\n${JSON.stringify(p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, needs: q.needs, balloons: q.balloons?.map((t) => ({ kind: t.kind, from: t.from, text: t.text })), sounds: q.sfx?.map((f) => f.text) })))}\nThe page before: ${i ? JSON.stringify(synopsis({ ...c, pages: [c.pages[i - 1]!] }).pages[0]) : 'none'}${old.length ? `\nRefused before, by panel: ${JSON.stringify(Object.fromEntries(old))}. If a panel keeps failing for the same reason, give an easier shot instead of another redraw.` : ''}` }, image(file), ...(i ? [{ text: 'The title page, only to compare: if it shows the lost thing, it must be the same thing on this page.' }, image(join(dirname(file), '1.webp'))] : []), { text: `${JUDGE}\n\n${HOW}` }], FIXES);
   return r.problems;
+}
+/** Several drawings of one panel side by side: which one goes into the page? 0 when none will do. */
+async function pickDrawing(c: Chapter, key: string, files: string[], title: string, m: Making, say: Ask): Promise<{ best: number; fix: Fix }> {
+  const [page, panel] = key.split('-').map(Number) as [number, number], q = c.pages[page - 1]!.panels[panel - 1]!;
+  const r = await say('You choose drawings for a manga. You did not make them.', [...looks(q.cast), ...(page > 1 && existsSync(title) ? [{ text: 'The title page. If it shows the lost thing, the drawing must show the same thing.' }, image(title)] : []), { text: `Page ${page}, panel ${panel} of "${c.title}" should show:\n${JSON.stringify({ cast: q.cast, shot: q.shot, needs: q.needs, words: q.balloons?.map((t) => t.text) })}\nThe panels around it: ${JSON.stringify(c.pages[page - 1]!.panels.map((x) => ({ shot: x.shot, words: x.balloons?.map((t) => t.text) })))}\nEarlier drawings were refused for: ${JSON.stringify(m.refused[key] ?? [])}\n${files.length} drawings follow. They are printed in black and white, so colour does not matter.` }, ...files.flatMap((f, i): Part[] => [{ text: `Drawing ${i + 1}` }, image(f)]), { text: `Give the number of the one that a reader understands best and that has no serious fault, in "best". ${JUDGE}\nIf all have a serious fault, answer 0, say why in "why", and give a better shot for the picture model in "shot" (English image tags, 20 to 300 characters, no hair, clothes or age, one character at most, "no humans" when nobody is in it) with up to 3 Danbooru tags in "needs". Otherwise leave these empty.` }], obj({ best: { type: 'integer' }, why: str, shot: str, needs: list(str) }));
+  return { best: r.best >= 1 && r.best <= files.length ? r.best : 0, fix: { panel, serious: true, why: r.why, fix: r.shot.trim() ? 'shot' : 'redraw', shot: r.shot, needs: r.needs, words: '', balloon: 0, x: 0, y: 0 } };
 }
 /** The last look: the whole chapter in order, by a reader who has not seen it. */
 async function readChapter(c: Chapter, dir: string, say: Ask): Promise<{ notes: string; pages: Map<number, Fix[]> }> {
@@ -186,7 +195,23 @@ async function makePages(base: Bible, m: Making, say: Ask): Promise<void> {
   while (true) {
     if (existsSync(stopFile)) throw new Working('stop requested');
     if (m.round >= PAGE_ROUNDS) throw new Blocked(`pages were not accepted in ${PAGE_ROUNDS} rounds; the last points: ${m.history.slice(-3).join(' | ')}`);
-    const c = m.chapter!, ticket = sha256(JSON.stringify([c, b, m.from])).slice(0, 16), r = await studio(m.id, b, c, { round: 0, from: m.from, ticket });
+    const c = m.chapter!, order = { choose: m.choose ?? {}, picks: m.picks ?? {} }, ticket = sha256(JSON.stringify([c, b, m.from, order])).slice(0, 16), r = await studio(m.id, b, c, { round: 0, from: m.from, order, ticket });
+    if (r.outcome === 'choose') {
+      const byKey = [...new Set(r.choices!.map((x) => x.key))].map((k) => [k, r.choices!.filter((x) => x.key === k)] as const), small = join(dir, 'choosing'); mkdirSync(small, { recursive: true });
+      const picked = await each(byKey, 3, async ([key, list]) => {
+        const files = await Promise.all(list.map(async (x) => { const out = join(small, `${key}-a${x.attempt}.jpg`); await run('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '900', join(dir, x.file), '--out', out]); return out; }));
+        return { key, list, a: await pickDrawing(c, key, files, join(dir, 'pages/1.webp'), m, say) };
+      });
+      const none = picked.filter((x) => !x.a.best);
+      for (const { key, list, a } of picked) {
+        delete m.choose![key];
+        if (a.best) { const n = list[a.best - 1]!.attempt; (m.picks ??= {})[key] = n; m.from[key] = n; m.history.push(`round ${m.round} ${key} chosen: drawing ${a.best} of ${list.length}`); }
+        else applyFixes(b, m, Number(key.split('-')[0]) - 1, [a.fix], { [key]: list.at(-1)!.attempt });
+      }
+      if (none.length) m.round++;
+      keep(); log(`${m.id}: chose ${picked.length - none.length} of ${picked.length} panels${none.length ? `; no good drawing of ${none.map((x) => x.key).join(', ')}` : ''}`);
+      continue;
+    }
     if (r.outcome === 'blocked') {
       // Either the tagger refused every drawing of a panel, or the layout report found something on a page.
       const found = [...r.detail.matchAll(/page (\d+)(?: panel (\d+))?: ([^;]+)/g)].map((x) => ({ page: Number(x[1]), panel: Number(x[2] ?? 0), why: x[3]! })), pages = [...new Set(found.map((f) => f.page))];
@@ -256,6 +281,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.a
   const m = (): Making | null => (existsSync(makingFile) ? load(makingFile) : null);
   if (cmd === 'make') { const unlock = takeLock('maker.lock'); if (!unlock) process.exit(0); try { const r = await make(); process.exitCode = r === 'blocked' || r === 'failed' ? 1 : 0; } finally { unlock(); } }
   else if (cmd === 'status') { const x = m(), stock = stockAfter(load<Bible>(join(P.series, 'bible.json')).seriesId, last()); console.log(JSON.stringify({ stock, wanted: STOCK, making: x && !stock.includes(x.id) ? { id: x.id, step: x.step, tries: x.tries, round: x.round, title: x.chapter?.title, blocked: x.blocked ?? null, lastPoints: x.history.slice(-6) } : null }, null, 1)); }
-  else if (cmd === 'resume') { const x = m(); if (!x) throw new Error('nothing is being made'); delete x.blocked; if (x.step === 'script') x.tries = 0; else { x.round = 0; x.refused = {}; } store(makingFile, x); console.log(`${x.id} goes on with the next run`); }
+  else if (cmd === 'resume') { const x = m(); if (!x) throw new Error('nothing is being made'); delete x.blocked; if (x.step === 'script') x.tries = 0; else { x.round = 0; x.refused = {}; x.choose = {}; } store(makingFile, x); console.log(`${x.id} goes on with the next run`); }
   else { console.error('usage: node maker.mts make | status | resume'); process.exit(2); }
 }

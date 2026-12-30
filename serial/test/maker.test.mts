@@ -45,6 +45,7 @@ test('a reviewer can ask for another drawing, another shot, other words or anoth
   assert.equal(applyFixes(b, m, 1, [fix({ panel: 2, fix: 'words', balloon: 1, words: 'Hello' })], {}), 0); assert.equal(m.chapter!.pages[1]!.panels[1]!.balloons![0]!.text, 'よし、\nできた');
   assert.equal(applyFixes(b, m, 1, [fix({ panel: 2, fix: 'move', balloon: 1, x: 0.2, y: 2 })], {}), 1); assert.deepEqual(m.chapter!.pages[1]!.panels[1]!.balloons![0]!.at, [0.2, 0.95]);
   applyFixes(b, m, 1, [fix({ panel: 2, fix: 'move', balloon: 1, x: 0.4, y: 0.4 })], { '2-2': 1 }); assert.equal(m.from['2-2'], 2, 'a second move asks for another drawing'); assert.deepEqual(m.chapter!.pages[1]!.panels[1]!.balloons![0]!.at, [0.2, 0.95]);
+  assert.equal(m.choose!['2-2'], 4, 'after two refusals several drawings are made to choose from');
   assert.equal(applyFixes(b, m, 1, [fix({ panel: 2, serious: false }), fix({ panel: 9 })], {}), 0);
   m.refused['2-2'] = ['a', 'b', 'c']; applyFixes(b, m, 1, [fix({ panel: 2, shot: 'laughing, eyes closed, portrait, plain background' })], { '2-2': 2 }); assert.match(m.chapter!.pages[1]!.panels[1]!.shot, /laughing/);
   applyFixes(b, m, 1, [fix({ panel: 2, fix: 'shot', shot: 'no humans, (ferry:1.3), harbor, calm ocean, wide shot' })], {}); assert.deepEqual(m.chapter!.pages[1]!.panels[1]!.cast, []);

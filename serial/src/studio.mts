@@ -3,6 +3,8 @@
  *   node studio.mts <job dir> [--only 2-4,7-1] [--round <n>] [--state <dir>] [--ticket <hash of the order>]
  * The job dir holds bible.json, chapter.json and optionally picks.json ({"page-panel": attempt} chosen by a reviewer).
  * from.json ({"page-panel": attempt}) says which drawings a reviewer has refused: the panel starts at that attempt.
+ * order.json ({"choose": {"page-panel": n}, "picks": {"page-panel": attempt}}) asks for n drawings of a panel to choose from:
+ * the run then ends with outcome "choose" and the files, and goes on when the choice comes back as a pick.
  * Everything already drawn is reused, so the same command resumes after a failure. Writes status.json as it goes,
  * then pages/<n>.webp and report.json. A failed check ends with outcome "blocked" and no finished chapter.
  */
@@ -53,20 +55,20 @@ async function painter() {
 }
 
 try {
-  const b = read<Bible>('bible.json'), c = read<Chapter>('chapter.json'), picks: Record<string, number> = existsSync(join(job, 'picks.json')) ? read('picks.json') : {}, from: Record<string, number> = existsSync(join(job, 'from.json')) ? read('from.json') : {}, made = c.number >= MADE_FROM;
+  const b = read<Bible>('bible.json'), c = read<Chapter>('chapter.json'), order: { choose?: Record<string, number>; picks?: Record<string, number> } = existsSync(join(job, 'order.json')) ? read('order.json') : {}, picks: Record<string, number> = order.picks ?? (existsSync(join(job, 'picks.json')) ? read('picks.json') : {}), from: Record<string, number> = existsSync(join(job, 'from.json')) ? read('from.json') : {}, made = c.number >= MADE_FROM;
   const wrong = scriptFindings(b, c);
   if (wrong.length) { status('blocked', wrong.join('; '), { findings: wrong }); process.exit(3); }
   mkdirSync(join(job, 'pictures'), { recursive: true }); mkdirSync(join(job, 'pages'), { recursive: true });
   const look = await openTagger(join(state, 'tagger')), known = vocabulary(join(state, 'tagger')), total = c.pages.reduce((n, p) => n + p.panels.length, 0);
-  const used: { key: string; file: string; attempt: number; seed: number; sha256: string; reviewed: boolean; findings: string[] }[] = [], blocked: string[] = [];
+  const used: { key: string; file: string; attempt: number; seed: number; sha256: string; reviewed: boolean; findings: string[] }[] = [], blocked: string[] = [], choices: { key: string; attempt: number; file: string }[] = [];
   for (const [pi, page] of c.pages.entries()) for (const [i, panel] of page.panels.entries()) {
     const key = `${pi + 1}-${i + 1}`, pinned = picks[key];
     if (only && !only.includes(key)) continue;
     let done = false, last: string[] = [], best: { a: number; seen: number; missing: string[]; seed: number; file: string } | undefined;
     const use = (file: string, a: number, seed: number, findings: string[]) => { used.push({ key, file, attempt: a, seed, sha256: createHash('sha256').update(readFileSync(join(job, file))).digest('hex'), reviewed: pinned !== undefined, findings }); done = true; };
     // Drawings from earlier rounds come first: a panel that already passed is never drawn again.
-    const start = pinned ?? from[key] ?? 0;
-    for (let a = start; a < (pinned === undefined ? start + first + MAX_ATTEMPTS : pinned + 1); a++) {
+    const start = pinned ?? from[key] ?? 0, wanted = pinned === undefined ? order.choose?.[key] ?? 0 : 0, mine: typeof choices = [];
+    for (let a = start; a < (pinned === undefined ? start + first + Math.max(MAX_ATTEMPTS, wanted ? wanted + 2 : 0) : pinned + 1); a++) {
       const j = panelJob(b, c, pi, i, a);
       // The name covers prompt and seed: a changed script is drawn again, an unchanged one never is.
       const id = createHash('sha256').update(JSON.stringify(j)).digest('hex').slice(0, 10), file = `pictures/${key}-a${a}-${id}.png`, path = join(job, file);
@@ -81,6 +83,11 @@ try {
       const tags = JSON.parse(readFileSync(tagFile, 'utf8')) as Tags;
       const missing = made ? missingThings(panel, tags, known) : [];
       last = [...pictureFindings(panel, tags), ...(made ? lookFindings(panel, tags) : [])];
+      if (wanted) {
+        if (last.length) console.log(key, `a${a}`, 'refused:', last.join(', ')); else mine.push({ key, attempt: a, file });
+        status('drawing', `${used.length}/${total} ${key} a${a}: ${mine.length} of ${wanted} to choose from`);
+        if (mine.length < wanted) continue; break;
+      }
       // The tagger misses many things that are plainly there (a pier scored 0), so a missing thing asks for a few more drawings but never blocks.
       if (!last.length && missing.length) { const seen = seenThings(panel, tags); if (!best || missing.length < best.missing.length || (missing.length === best.missing.length && seen > best.seen)) best = { a, seen, missing, seed: j.seed, file }; }
       if (best && pinned === undefined && (last.length || missing.length) && a >= start + ENOUGH - 1) { use(best.file, best.a, best.seed, best.missing); status('drawing', `${used.length}/${total} ${key} a${best.a} for the reviewer (${best.missing.join(', ')})`); break; }
@@ -91,11 +98,13 @@ try {
       }
       console.log(key, `a${a}`, 'refused:', last.join(', '));
     }
+    if (mine.length) { choices.push(...mine); done = true; }
     if (!done) blocked.push(`page ${pi + 1} panel ${i + 1}: ${last.join(', ')} after ${MAX_ATTEMPTS} drawings`);
   }
   if (only) { status('partial', `${used.length} panels`, { used }); process.exit(0); }
   if (blocked.length) { status('blocked', blocked.join('; '), { findings: blocked }); process.exit(3); }
 
+  if (choices.length) { status('choose', `${choices.length} drawings to choose from`, { choices }); process.exit(0); }
   status('printing', `${c.pages.length} pages`);
   const press = join(job, 'press'); rmSync(press, { recursive: true, force: true }); mkdirSync(join(press, 'pictures'), { recursive: true });
   for (const u of used) writeFileSync(join(press, u.file), readFileSync(join(job, u.file)));
