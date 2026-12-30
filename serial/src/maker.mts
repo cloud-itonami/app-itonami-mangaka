@@ -9,7 +9,7 @@
  * reaches the stock, and only the stock is published.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LimitReached, MODEL, ask, type Part } from './claude.mts';
 import { LAYOUT_COUNTS } from './layouts.mts';
@@ -113,7 +113,7 @@ async function board(b: Bible, m: Making, say: Ask): Promise<void> {
 - ${TAGS}
 - 20 to 300 characters per shot, comma separated tags, the subject of the panel first. Panels with a character: expression and gesture, how close (portrait, upper body, cowboy shot, full body), direction (from front, from side, from behind, from above), then at most two or three simple things of the place. The fixed look (hair, clothes, age) is added by itself: do not write it.
 - Panels without a character start with "no humans" and then the one thing or landscape, heavy and plain: "no humans, (stuffed whale:1.4), stuffed animal, on table, simple background". For scenery name the parts: "no humans, scenery, (lighthouse:1.3), ocean, night sky, starry sky, light beam". No tilted views, no close-ups of parts, no reflections.
-- The lost thing: the same tags in every panel. Where the script only half shows it, show it whole. When a character holds it: "holding stuffed animal, (stuffed whale:1.3)".
+- Decide first for everything that comes back (the lost thing, a ship, a door, a tool) one kind, shape and shade in three or four tags, and use exactly these in every panel with it: one cruise ship stays a cruise ship. Where the script only half shows the lost thing, show it whole. A character who carries it still holds it in the next panel, and the moment it changes hands is shown. When a character holds it: "holding stuffed animal, (stuffed whale:1.3)".
 - Leave free, quiet space where the balloons go when a panel has much text.
 - needs: up to 3 Danbooru tags of things that must be seen for the panel to work and that a tagger can recognise, "boat|ship" when either is enough, "whale|stuffed animal|stuffed toy" for a toy whale. Empty when only the character matters. Never the character's own look.
 - Every panel once, no shot twice.
@@ -165,7 +165,7 @@ const JUDGE = `Report only what a reader would notice at reading size. "serious"
 
 async function reviewPage(c: Chapter, i: number, file: string, m: Making, say: Ask): Promise<Fix[]> {
   const p = c.pages[i]!, who = [...new Set(p.panels.flatMap((q) => q.cast))], old = Object.entries(m.refused).filter(([k]) => k.startsWith(`${i + 1}-`));
-  const r = await say('You check finished manga pages before they are printed. You did not make them.', [...looks(who), { text: `Page ${i + 1} of ${c.pages.length} of "${c.title}". It reads from right to left; panels are numbered in reading order. What it should show:\n${JSON.stringify(p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, needs: q.needs, balloons: q.balloons?.map((t) => ({ kind: t.kind, from: t.from, text: t.text })), sounds: q.sfx?.map((f) => f.text) })))}\nThe page before: ${i ? JSON.stringify(synopsis({ ...c, pages: [c.pages[i - 1]!] }).pages[0]) : 'none'}${old.length ? `\nRefused before, by panel: ${JSON.stringify(Object.fromEntries(old))}. If a panel keeps failing for the same reason, give an easier shot instead of another redraw.` : ''}` }, image(file), { text: `${JUDGE}\n\n${HOW}` }], FIXES);
+  const r = await say('You check finished manga pages before they are printed. You did not make them.', [...looks(who), { text: `Page ${i + 1} of ${c.pages.length} of "${c.title}". It reads from right to left; panels are numbered in reading order. What it should show:\n${JSON.stringify(p.panels.map((q, n) => ({ panel: n + 1, cast: q.cast, shot: q.shot, needs: q.needs, balloons: q.balloons?.map((t) => ({ kind: t.kind, from: t.from, text: t.text })), sounds: q.sfx?.map((f) => f.text) })))}\nThe page before: ${i ? JSON.stringify(synopsis({ ...c, pages: [c.pages[i - 1]!] }).pages[0]) : 'none'}${old.length ? `\nRefused before, by panel: ${JSON.stringify(Object.fromEntries(old))}. If a panel keeps failing for the same reason, give an easier shot instead of another redraw.` : ''}` }, image(file), ...(i ? [{ text: 'The title page, only to compare: if it shows the lost thing, it must be the same thing on this page.' }, image(join(dirname(file), '1.webp'))] : []), { text: `${JUDGE}\n\n${HOW}` }], FIXES);
   return r.problems;
 }
 /** The last look: the whole chapter in order, by a reader who has not seen it. */
