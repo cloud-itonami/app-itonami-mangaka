@@ -1,0 +1,22 @@
+{
+  "from": 5,
+  "note": "One fixed look for each character, from this chapter on. Chapters before it keep the bible they were drawn with.",
+  "negative": "dark skin, dark-skinned male, tan, white coat, grey coat, plaid scarf, checkered scarf, solid scarf",
+  "characters": {
+    "tsumugi": {
+      "tags": "1girl, solo focus, young teenage girl, short black hair, bob cut, white hairclip, round glasses, freckles, white collared shirt, long sleeves, black apron, tool belt, long trousers",
+      "look": "Fourteen. Short black bob, white hairclip, thin round glasses, freckles. White collared shirt with long sleeves (rolled up is fine), black bib apron. Light skin.",
+      "picture": "looks/tsumugi.jpg"
+    },
+    "kai": {
+      "tags": "1boy, solo, teenage boy, pale skin, messy white hair, light grey eyes, (black and white striped scarf:1.25), (black double-breasted coat:1.25), black coat, closed coat, high collar, buttons",
+      "look": "About fourteen. Short messy white hair that stops above the shoulders, light grey eyes, pale skin, no glasses. Always the same clothes: a scarf with clear black and white stripes, and a black double-breasted coat, closed, with round buttons and a high collar. Highlights and rim light on the coat are fine; a white or grey coat, or a plain, white or checked scarf, is not.",
+      "picture": "looks/kai.jpg"
+    },
+    "gen": {
+      "tags": "1boy, solo, elderly man, grandfather, pale skin, light skin, thick white beard, white bushy eyebrows, grey flat cap, dark cable knit sweater, kind face, gentle eyes, smile",
+      "look": "An old man. Light skin in every chapter from now on, never dark or tanned. Full white beard, bushy white eyebrows, a flat cap, a thick cable knit sweater. Shadow on the face from lamp light is fine.",
+      "picture": "looks/gen.jpg"
+    }
+  }
+}

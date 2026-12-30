@@ -40,5 +40,5 @@ export const LOCALES_DECISION = {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const { evaluateDesignDecision } = await import(pathToFileURL(join(resolve(process.argv[2]!), 'design-decision-policy.mts')).href), { chosen, ...input } = LOCALES_DECISION;
   const r = evaluateDesignDecision(input, new Date(Date.parse(input.observedAt) + 60_000));
-  console.log(JSON.stringify(r, null, 1)); process.exitCode = r.outcome === 'agent-executes' && JSON.stringify(r).includes(chosen) ? 0 : 1;
+  console.log(JSON.stringify(r, null, 1)); process.exitCode = r.outcome === 'agent-executes' && r.winner === chosen ? 0 : 1;
 }

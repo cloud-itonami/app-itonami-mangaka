@@ -11,6 +11,8 @@ export interface Balloon {
   /** Where the tail points, 0..1 in the panel. Never drawn for captions. */
   tail?: Point;
   size?: number;
+  /** Who speaks. From the fixed looks on, the tail is pointed at this character's face when they are in the panel. */
+  from?: string;
 }
 export interface Sfx { text: string; at: Point; size: number; rotate?: number; vertical?: boolean; invert?: boolean }
 export interface Panel {
@@ -21,6 +23,8 @@ export interface Panel {
   balloons?: Balloon[];
   sfx?: Sfx[];
   fx?: FxKind;
+  /** What the tagger has to see in the picture, as Danbooru tags; "boat|ship" is met by either. */
+  needs?: string[];
   /** Which part of the picture must stay visible when it is cropped, 0..1. */
   focus?: Point;
   zoom?: number;
