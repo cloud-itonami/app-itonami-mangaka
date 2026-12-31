@@ -18,12 +18,13 @@ published*, not what it is:
 |---|---|
 | `deps.edn` | which commit of the editor |
 | `shadow-cljs.edn` | the bundle, from the library's own `genko-app` entry point |
-| `scripts/gen-page.cljs` | **which catalog the page declares** — the one real decision |
+| `scripts/gen-page.cljk` | standalone AWAI-4144 host page, tokens, and declared catalog |
 | `wrangler.jsonc` | the script name, which is the path segment |
 
-The page itself is `kami.mangaka.genko-theme/->page-html`, the same function
-kami-genko's own published page calls. Two repos rendering the same page from
-two copies of a generator is how the two surfaces drift.
+The host page is emitted directly by `scripts/gen-page.cljk` with first-party
+AWAI-4144 semantic design tokens (light/dark themes, 44px minimum tap targets,
+3px `:focus-visible` outline, `prefers-reduced-motion: reduce`, and
+`forced-colors: active`) and zero external design-system stylesheet dependency.
 
 ## Why the editor becomes a studio
 

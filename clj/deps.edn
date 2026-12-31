@@ -152,17 +152,14 @@
     io.github.kotoba-lang/ed25519 {:local/root "../../../kotoba-lang/org-ietf-ed25519"}
     gftdcojp/cloud-murakumo {:local/root "../../../network-awai/cloud-murakumo"}
 
-    ;; Two libs are reached by BOTH a git coord (via kami-genko) and a
-    ;; :local/root coord (via cloud-murakumo, which declares them that way in
-    ;; its default :deps). tools.deps cannot order a git rev against a local
-    ;; root, so the classpath fails to build before a single test runs:
+    ;; Reached by BOTH a git coord (via kami-genko) and a :local/root coord
+    ;; (via cloud-murakumo, which declares it that way in its default :deps).
+    ;; tools.deps cannot order a git rev against a local root, so the classpath
+    ;; fails to build before a single test runs:
     ;;   Unable to compare versions for io.github.kotoba-lang/<lib>
-    ;; Pinning both to the workspace checkout is what this alias is already for
+    ;; Pinning it to the workspace checkout is what this alias is already for
     ;; ("override to the workspace checkouts so local development needs no
-    ;; network") -- the alias was just incomplete. Without these two entries
-    ;; `kbb -M:dev:test` cannot run at all.
-    io.github.kotoba-lang/jp-go-digital-design-system
-        {:local/root "../../../kotoba-lang/kotoba/lib/kotoba.jpGoDigitalDesignSystem"}
+    ;; network"). Without this entry `kbb -M:dev:test` cannot run at all.
     io.github.kotoba-lang/aiueos {:local/root "../../../kotoba-lang/aiueos"}}}
 
   :run

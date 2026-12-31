@@ -15,7 +15,7 @@ cd <superproject>          # orgs/ を持つ root
 west update --fetch smart mangaka mangaka-data
 ```
 
-要るのは 16 の kotoba-lang lib と `network-awai/cloud-murakumo`、そして
+要るのは 15 の kotoba-lang lib と `network-awai/cloud-murakumo`、そして
 **`cloud-itonami/mangaka-data`**。確認:
 
 ```bash
@@ -23,7 +23,7 @@ cd orgs/cloud-itonami/mangaka/clj
 for d in langgraph comfyui langchain langgraph-store kami-engine-sdk \
          kami-mangaka-expression kami-mangaka-qa kami-mangaka-page kami-genko \
          douga shitsuke canvaskit kotobase-client org-ietf-ed25519 \
-         jp-go-digital-design-system aiueos; do
+         aiueos; do
   [ -d "../../../kotoba-lang/$d" ] || echo "MISSING $d"
 done
 [ -d ../../../network-awai/cloud-murakumo ] || echo "MISSING cloud-murakumo"

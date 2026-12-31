@@ -1,14 +1,15 @@
 (ns gen-page
-  "Write `dist/index.html` — the studio's host page.
+  "Write `dist/index.html` — the studio's standalone host page.
 
-  The page itself comes from `kami.mangaka.genko-theme/->page-html`, the same
-  function kami-genko's own published page calls. All this script decides is the
-  one thing that differs: **which catalog the page declares**.
+  Uses first-party AWAI-4144 semantic design tokens and accessible styles
+  (light and dark modes, 44px minimum tap targets, 3px :focus-visible outline,
+  prefers-reduced-motion: reduce, and forced-colors: active) with no external
+  design-system stylesheet dependency.
 
   Run: npm run page   (after `npm run build`, which fills dist/js)"
   (:require ["node:fs" :as fs]
             ["node:process" :as process]
-            [kami.mangaka.genko-theme :as theme]))
+            [clojure.string :as str]))
 
 (def catalog
   "Where the published works are listed.
@@ -27,34 +28,6 @@
   (or (some-> js/process .-env .-MANGAKA_CATALOG not-empty)
       "https://mangaka.itonami.cloud/api"))
 
-(def dds-css
-  "The vendored DADS stylesheet. nbb has no resource loader, so it is read as a
-  file — but the path is taken from the CLASSPATH rather than guessed from a
-  list of relative locations.
-
-  Guessing is what the other nbb consumers in this workspace do, and it breaks
-  the moment the build runs anywhere but the directory the guesses were written
-  for — a temp worktree outside the superproject, or a CI checkout. The
-  classpath already names exactly where the resolved dep landed (a git cache
-  under ~/.gitlibs), so `npm run page` passes it in and this looks there. The
-  `DDS_ROOT` override stays for the case where someone is pointing at a working
-  copy instead of the pin."
-  ;; Two shapes, because the two sources differ by one segment: a classpath
-  ;; entry already IS a resource root (`…/<sha>/resources`), while DDS_ROOT
-  ;; points at the repo. Trying only the repo shape found nothing on a
-  ;; classpath that contained the file — measured.
-  (let [cands (concat (when-let [r (some-> js/process .-env .-DDS_ROOT)]
-                        [(str r "/resources/jp_go_dds/dds.css")])
-                      (map #(str % "/jp_go_dds/dds.css")
-                           (some-> js/process .-env .-CLJ_CP (.split ":"))))
-        path (or (first (filter fs/existsSync cands))
-                 (throw (js/Error.
-                         (str "jp-go-digital-design-system の dds.css が classpath に無い。"
-                              " CLJ_CP=\"$(kbb -Spath)\" を渡すか、DDS_ROOT で場所を指すこと。"))))]
-    (str (fs/readFileSync path "utf8"))))
-
-(def out-path "dist/index.html")
-
 (def image-api
   "生成先。カタログと同じく**宣言**であって探索ではない —— 無い面では一度も
   聞きに行かないので、『繋がっていない』と『落ちている』を取り違えない。
@@ -66,8 +39,298 @@
   (or (some-> js/process .-env .-MANGAKA_IMAGE_API not-empty)
       "https://api.murakumo.cloud/v1/images/generations"))
 
+(def out-path "dist/index.html")
+
+(defn escape-html
+  [s]
+  (-> (str (or s ""))
+      (str/replace "&" "&amp;")
+      (str/replace "<" "&lt;")
+      (str/replace ">" "&gt;")
+      (str/replace "\"" "&quot;")
+      (str/replace "'" "&#39;")))
+
+(def token-decls-light
+  (str
+   "  color-scheme: light dark;\n"
+   "  --paper: #f6f3ec;\n"
+   "  --surface: #fffdf7;\n"
+   "  --ink: #172c29;\n"
+   "  --muted: #415e57;\n"
+   "  --action: #00655b;\n"
+   "  --action-hover: #005047;\n"
+   "  --on-action: #fffdf7;\n"
+   "  --focus: #8e381e;\n"
+   "  --line: #71867e;\n"
+   "  --radius: .875rem;\n"
+   "  --tap-min: 44px;\n"
+   "  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", \"Yu Gothic\", sans-serif;\n"
+   "  --font-mono: ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, monospace;\n"
+   "  --hig-font-text: var(--font-sans);\n"
+   "  --hig-font-display: var(--font-sans);\n"
+   "  --hig-font-mono: var(--font-mono);\n"
+   "  --hig-color-system-background: var(--paper);\n"
+   "  --hig-color-secondary-system-background: var(--surface);\n"
+   "  --hig-color-tertiary-system-background: var(--paper);\n"
+   "  --hig-color-label: var(--ink);\n"
+   "  --hig-color-secondary-label: var(--muted);\n"
+   "  --hig-color-tertiary-label: var(--muted);\n"
+   "  --hig-color-separator: var(--line);\n"
+   "  --hig-color-tertiary-system-fill: color-mix(in srgb, var(--line) 18%, var(--surface));\n"
+   "  --hig-color-tint: var(--action);\n"
+   "  --hig-spacing-1: .25rem;\n"
+   "  --hig-spacing-2: .5rem;\n"
+   "  --hig-spacing-3: .75rem;\n"
+   "  --hig-spacing-4: 1rem;\n"
+   "  --hig-spacing-content-margin: clamp(1rem, 3vw, 2rem);\n"
+   "  --hig-radius-sm: calc(var(--radius) * 0.5);\n"
+   "  --hig-radius-md: var(--radius);\n"
+   "  --hig-text-caption1-font-size: .75rem;\n"
+   "  --hig-text-footnote-font-size: .8125rem;\n"
+   "  --hig-text-subheadline-font-size: .9375rem;\n"
+   "  --hig-text-headline-font-size: 1.0625rem;\n"))
+
+(def token-decls-dark
+  (str
+   "  --paper: #101918;\n"
+   "  --surface: #1b2926;\n"
+   "  --ink: #f0f5ee;\n"
+   "  --muted: #b4c8bf;\n"
+   "  --action: #8ee0c5;\n"
+   "  --action-hover: #a9eedd;\n"
+   "  --on-action: #0d241d;\n"
+   "  --focus: #ffac84;\n"
+   "  --line: #899e94;\n"))
+
+(def studio-css
+  (str
+   "/* AWAI-4144 canonical semantic design tokens */\n"
+   ":root {\n" token-decls-light "}\n"
+   ":root[data-theme=\"dark\"] {\n" token-decls-dark "}\n"
+   "@media (prefers-color-scheme: dark) {\n"
+   "  :root:not([data-theme=\"light\"]) {\n" token-decls-dark "  }\n"
+   "}\n"
+   "*, *::before, *::after { box-sizing: border-box; }\n"
+   "html, body, #app { height: 100%; margin: 0; }\n"
+   "body {\n"
+   "  background: var(--paper);\n"
+   "  color: var(--ink);\n"
+   "  font-family: var(--font-sans);\n"
+   "  line-height: 1.6;\n"
+   "  padding-bottom: env(safe-area-inset-bottom);\n"
+   "}\n"
+   "img, svg { max-width: 100%; height: auto; }\n"
+   "a { color: var(--action); text-underline-offset: .2em; }\n"
+   "a:hover { color: var(--action-hover); text-decoration-thickness: 2px; }\n"
+   ":focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }\n"
+   "button, [role=\"button\"], input, select, textarea, .studio-btn, .studio-link {\n"
+   "  min-height: var(--tap-min);\n"
+   "  min-width: var(--tap-min);\n"
+   "  font-family: inherit;\n"
+   "}\n"
+   "button, .studio-btn {\n"
+   "  display: inline-flex;\n"
+   "  align-items: center;\n"
+   "  justify-content: center;\n"
+   "  gap: .4em;\n"
+   "  padding: .5rem 1.125rem;\n"
+   "  border-radius: var(--radius);\n"
+   "  border: 1px solid var(--action);\n"
+   "  background: var(--action);\n"
+   "  color: var(--on-action);\n"
+   "  font-size: .9375rem;\n"
+   "  font-weight: 600;\n"
+   "  line-height: 1.2;\n"
+   "  text-decoration: none;\n"
+   "  cursor: pointer;\n"
+   "  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;\n"
+   "}\n"
+   "button:hover, .studio-btn:hover {\n"
+   "  background: var(--action-hover);\n"
+   "  border-color: var(--action-hover);\n"
+   "  color: var(--on-action);\n"
+   "}\n"
+   "button:disabled, [aria-disabled=\"true\"] { opacity: .55; cursor: not-allowed; }\n"
+   ".studio-btn--outline {\n"
+   "  background: var(--surface);\n"
+   "  color: var(--action);\n"
+   "  border-color: var(--line);\n"
+   "}\n"
+   ".studio-btn--outline:hover {\n"
+   "  background: color-mix(in srgb, var(--action) 10%, var(--surface));\n"
+   "  border-color: var(--action);\n"
+   "  color: var(--action-hover);\n"
+   "}\n"
+   "input, select, textarea {\n"
+   "  padding: .5rem .75rem;\n"
+   "  border: 1px solid var(--line);\n"
+   "  border-radius: var(--radius);\n"
+   "  background: var(--surface);\n"
+   "  color: var(--ink);\n"
+   "  font-size: 1rem;\n"
+   "  line-height: 1.4;\n"
+   "}\n"
+   ".genko-editor, .genko-library {\n"
+   "  height: 100dvh;\n"
+   "  display: flex;\n"
+   "  flex-direction: column;\n"
+   "  overflow: hidden;\n"
+   "  background: var(--paper);\n"
+   "  color: var(--ink);\n"
+   "}\n"
+   ".genko-toolbar {\n"
+   "  display: flex;\n"
+   "  flex-wrap: wrap;\n"
+   "  align-items: center;\n"
+   "  gap: var(--hig-spacing-2);\n"
+   "  padding: var(--hig-spacing-3) var(--hig-spacing-content-margin);\n"
+   "  background: var(--surface);\n"
+   "  border-bottom: 1px solid var(--line);\n"
+   "}\n"
+   ".genko-toolbar h1 {\n"
+   "  margin: 0;\n"
+   "  font-size: 1.5rem;\n"
+   "  font-weight: 700;\n"
+   "  line-height: 1.25;\n"
+   "  letter-spacing: -.02em;\n"
+   "}\n"
+   ".genko-spacer { flex: 1; }\n"
+   ".genko-library-body {\n"
+   "  flex: 1;\n"
+   "  min-height: 0;\n"
+   "  overflow: auto;\n"
+   "  padding: var(--hig-spacing-4) var(--hig-spacing-content-margin);\n"
+   "}\n"
+   ".genko-library-lede {\n"
+   "  margin: 0 0 var(--hig-spacing-4);\n"
+   "  max-width: 60ch;\n"
+   "  color: var(--muted);\n"
+   "  font-size: var(--hig-text-subheadline-font-size);\n"
+   "}\n"
+   ".genko-readout {\n"
+   "  margin: 0;\n"
+   "  color: var(--muted);\n"
+   "  font-size: var(--hig-text-subheadline-font-size);\n"
+   "}\n"
+   ".genko-works {\n"
+   "  list-style: none;\n"
+   "  margin: 0;\n"
+   "  padding: 0;\n"
+   "  display: grid;\n"
+   "  gap: var(--hig-spacing-4);\n"
+   "  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n"
+   "}\n"
+   ".genko-work {\n"
+   "  display: flex;\n"
+   "  flex-direction: column;\n"
+   "  gap: var(--hig-spacing-2);\n"
+   "  padding: var(--hig-spacing-3);\n"
+   "  border-radius: var(--radius);\n"
+   "  border: 1px solid var(--line);\n"
+   "  background: var(--surface);\n"
+   "}\n"
+   ".genko-work-hit {\n"
+   "  display: block;\n"
+   "  padding: 0;\n"
+   "  border: 0;\n"
+   "  background: none;\n"
+   "  cursor: pointer;\n"
+   "  border-radius: var(--hig-radius-sm);\n"
+   "  overflow: hidden;\n"
+   "}\n"
+   ".genko-work-hit:hover { background: none; }\n"
+   ".genko-work-cover {\n"
+   "  display: block;\n"
+   "  width: 100%;\n"
+   "  aspect-ratio: 182 / 257;\n"
+   "  object-fit: cover;\n"
+   "  background: var(--hig-color-tertiary-system-fill);\n"
+   "}\n"
+   ".genko-work-nocover {\n"
+   "  display: flex;\n"
+   "  align-items: center;\n"
+   "  justify-content: center;\n"
+   "  width: 100%;\n"
+   "  aspect-ratio: 182 / 257;\n"
+   "  color: var(--muted);\n"
+   "  background: var(--hig-color-tertiary-system-fill);\n"
+   "  font-size: var(--hig-text-caption1-font-size);\n"
+   "}\n"
+   ".genko-work-body {\n"
+   "  display: flex;\n"
+   "  flex-direction: column;\n"
+   "  gap: var(--hig-spacing-1);\n"
+   "  align-items: flex-start;\n"
+   "}\n"
+   ".genko-work-title { margin: 0; font-size: var(--hig-text-headline-font-size); }\n"
+   ".genko-work-meta { margin: 0; color: var(--muted); font-size: var(--hig-text-caption1-font-size); }\n"
+   ".genko-work-logline { margin: 0; color: var(--muted); font-size: var(--hig-text-footnote-font-size); }\n"
+   "@media (prefers-reduced-motion: reduce) {\n"
+   "  html { scroll-behavior: auto; }\n"
+   "  *, *::before, *::after {\n"
+   "    animation-duration: .001ms !important;\n"
+   "    animation-iteration-count: 1 !important;\n"
+   "    transition-duration: .001ms !important;\n"
+   "  }\n"
+   "}\n"
+   "@media (forced-colors: active) {\n"
+   "  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }\n"
+   "  button, .studio-btn {\n"
+   "    background: ButtonFace;\n"
+   "    color: ButtonText;\n"
+   "    border: 1px solid ButtonText;\n"
+   "    forced-color-adjust: auto;\n"
+   "  }\n"
+   "  .genko-work, input, select, textarea { border: 1px solid CanvasText; }\n"
+   "}\n"))
+
+(defn ->page-html
+  [{:keys [catalog image-api title description]}]
+  (let [page-title (or title (if catalog "原稿スタジオ mangaka" "原稿 genko"))
+        page-desc (or description
+                      (if catalog
+                        "公開済みの manga を下絵に、コマ割り・ふきだし・トーン・文字を組む原稿スタジオ。"
+                        "manga 原稿エディタ — コマ割り・吹き出し・トーン・原稿用紙。"))
+        catalog-meta (when (not-empty (str catalog))
+                       (str "<meta name=\"genko-catalog\" content=\"" (escape-html catalog) "\">\n"))
+        image-meta (when (not-empty (str image-api))
+                     (str "<meta name=\"genko-image-api\" content=\"" (escape-html image-api) "\">\n"))]
+    (str "<!doctype html>\n"
+         "<html lang=\"ja\">\n"
+         "<head>\n"
+         "<meta charset=\"utf-8\">\n"
+         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n"
+         "<meta name=\"color-scheme\" content=\"light dark\">\n"
+         "<meta name=\"theme-color\" media=\"(prefers-color-scheme: light)\" content=\"#f6f3ec\">\n"
+         "<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"#101918\">\n"
+         "<title>" (escape-html page-title) "</title>\n"
+         "<meta name=\"description\" content=\"" (escape-html page-desc) "\">\n"
+         catalog-meta
+         image-meta
+         "<style>\n" studio-css "</style>\n"
+         "</head>\n"
+         "<body>\n"
+         "<div id=\"app\">"
+         "<div class=\"genko-library\">"
+         "<header class=\"genko-toolbar\">"
+         "<h1>原稿スタジオ</h1>"
+         "<span class=\"genko-spacer\"></span>"
+         "</header>"
+         "<main class=\"genko-library-body\">"
+         "<p class=\"genko-library-lede\">"
+         "作品を選ぶと、公開済みのページを下絵に敷いた原稿が開きます。"
+         "コマ割り・ふきだし・トーン・文字を上に組んで、storyboard として書き出せます。"
+         "</p>"
+         "<p class=\"genko-readout\" role=\"status\">作品を読み込んでいます…</p>"
+         "</main>"
+         "</div>"
+         "</div>\n"
+         "<script src=\"js/genko-app.js\"></script>\n"
+         "</body>\n"
+         "</html>\n")))
+
 (defn -main [& args]
-  (let [html (theme/->page-html {:dds-css dds-css :catalog catalog :image-api image-api})
+  (let [html (->page-html {:catalog catalog :image-api image-api})
         check? (some #{"--check"} args)
         current (when (fs/existsSync out-path) (str (fs/readFileSync out-path "utf8")))]
     (cond
