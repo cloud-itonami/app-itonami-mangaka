@@ -5,8 +5,9 @@
   "description": "原稿スタジオ — the kami-genko editor, published at app.itonami.cloud/mangaka/",
   "scripts": {
     "build": "amu compile --target wasm32-browser studio",
-    "page": "export CLJ_CP=\"$(kbb -Spath)\"; kbb --backend sci --classpath \"$CLJ_CP\" scripts/gen-page.cljs",
-    "page:check": "export CLJ_CP=\"$(kbb -Spath)\"; kbb --backend sci --classpath \"$CLJ_CP\" scripts/gen-page.cljs --check",
+    "page": "kbb --backend sci scripts/gen-page.cljk",
+    "page:check": "kbb --backend sci scripts/gen-page.cljk --check",
+    "test": "node --test test/*.test.mts",
     "deploy": "wrangler deploy --dispatch-namespace ai-gftd-repository-dispatch"
   },
   "dependencies": {
